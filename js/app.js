@@ -197,71 +197,88 @@ function afficherReleves() {
     li.appendChild(boutonSupprimer);
     liste.appendChild(li);
   });
-
-  dessinerCourbe(releves);
+  const points = releves.map(function (r) {
+    return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
+  });
+  dessinerCourbe(document.getElementById("courbe-poids"), points, "g", null);
 }
 
-function dessinerCourbe(releves) {
-  const canvas = document.getElementById("courbe-poids");
+function dessinerCourbe(canvas, points, unite, cible) {
+  // points : [{ temps: millisecondes, valeur: nombre, date: "AAAA-MM-JJ" }, ...] triés
   const ctx = canvas.getContext("2d");
   const largeur = canvas.width;
   const hauteur = canvas.height;
-  const marge = 50;
+  const marge = 60;
   ctx.clearRect(0, 0, largeur, hauteur);
-  if (releves.length < 2) return;
+  if (points.length < 2) return;
 
-  const temps = releves.map(function (r) { return new Date(r.date).getTime(); });
-  const poids = releves.map(function (r) { return r.grammes; });
+  const temps = points.map(function (p) { return p.temps; });
+  const valeurs = points.map(function (p) { return p.valeur; });
   const tempsMin = Math.min.apply(null, temps);
   const tempsMax = Math.max.apply(null, temps);
-  let poidsMin = Math.min.apply(null, poids);
-  let poidsMax = Math.max.apply(null, poids);
-  // Un peu d'air au-dessus et au-dessous de la courbe
-  const amplitude = (poidsMax - poidsMin) || 100;
-  poidsMin -= amplitude * 0.1;
-  poidsMax += amplitude * 0.1;
-
-  function x(tempsValeur) {
-    if (tempsMax === tempsMin) return largeur / 2;
-    return marge + (tempsValeur - tempsMin) / (tempsMax - tempsMin) * (largeur - marge * 2);
+  let valeurMin = Math.min.apply(null, valeurs);
+  let valeurMax = Math.max.apply(null, valeurs);
+  if (cible !== null && cible !== undefined) {
+    valeurMin = Math.min(valeurMin, cible);
+    valeurMax = Math.max(valeurMax, cible);
   }
-  function y(poidsValeur) {
-    return hauteur - marge - (poidsValeur - poidsMin) / (poidsMax - poidsMin) * (hauteur - marge * 2);
+  const amplitude = (valeurMax - valeurMin) || 1;
+  valeurMin -= amplitude * 0.1;
+  valeurMax += amplitude * 0.1;
+
+  function x(t) {
+    if (tempsMax === tempsMin) return largeur / 2;
+    return marge + (t - tempsMin) / (tempsMax - tempsMin) * (largeur - marge * 2);
+  }
+  function y(v) {
+    return hauteur - marge - (v - valeurMin) / (valeurMax - valeurMin) * (hauteur - marge * 2);
   }
 
   // Axes
   ctx.strokeStyle = "#ccc";
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(marge, marge / 2);
   ctx.lineTo(marge, hauteur - marge);
   ctx.lineTo(largeur - marge / 2, hauteur - marge);
   ctx.stroke();
 
-  // Étiquettes min et max
+  // Étiquettes
   ctx.fillStyle = "#666";
   ctx.font = "22px system-ui, sans-serif";
-  ctx.fillText(Math.round(poidsMax) + " g", 4, marge / 2 + 8);
-  ctx.fillText(Math.round(poidsMin) + " g", 4, hauteur - marge);
-  ctx.fillText(formaterDate(releves[0].date), marge, hauteur - marge + 32);
-  const derniereDate = formaterDate(releves[releves.length - 1].date);
+  ctx.fillText(Math.round(valeurMax * 10) / 10 + " " + unite, 4, marge / 2 + 8);
+  ctx.fillText(Math.round(valeurMin * 10) / 10 + " " + unite, 4, hauteur - marge);
+  ctx.fillText(formaterDate(points[0].date), marge, hauteur - marge + 32);
+  const derniereDate = formaterDate(points[points.length - 1].date);
   ctx.fillText(derniereDate, largeur - marge - ctx.measureText(derniereDate).width, hauteur - marge + 32);
+
+  // Ligne de cible en pointillés, si elle existe
+  if (cible !== null && cible !== undefined) {
+    ctx.strokeStyle = "#2e9e5b";
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(marge, y(cible));
+    ctx.lineTo(largeur - marge / 2, y(cible));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   // La courbe
   ctx.strokeStyle = "#e67e22";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  releves.forEach(function (releve, i) {
-    const px = x(temps[i]);
-    const py = y(releve.grammes);
+  points.forEach(function (point, i) {
+    const px = x(point.temps);
+    const py = y(point.valeur);
     if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   });
   ctx.stroke();
 
   // Les points
   ctx.fillStyle = "#e67e22";
-  releves.forEach(function (releve, i) {
+  points.forEach(function (point) {
     ctx.beginPath();
-    ctx.arc(x(temps[i]), y(releve.grammes), 7, 0, Math.PI * 2);
+    ctx.arc(x(point.temps), y(point.valeur), 7, 0, Math.PI * 2);
     ctx.fill();
   });
 }
@@ -277,9 +294,13 @@ function afficherPieces() {
   donnees.pieces.forEach(function (piece) {
     const li = document.createElement("li");
 
-    const texte = document.createElement("span");
+    const texte = document.createElement("button");
+    texte.className = "nom-piece";
     texte.textContent = piece.nom + " — " + piece.usage
       + (piece.temperatureCible ? " — cible " + piece.temperatureCible + " °C" : "");
+    texte.addEventListener("click", function () {
+      ouvrirFichePiece(piece.id);
+    });
     li.appendChild(texte);
 
     const boutonModifier = document.createElement("button");
@@ -353,8 +374,109 @@ function commencerModificationPiece(piece) {
   formulairePiece.scrollIntoView();
 }
 
-document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
+let pieceAffichee = null;
 
+function ouvrirFichePiece(id) {
+  const piece = donnees.pieces.find(function (p) { return p.id === id; });
+  if (!piece) return;
+  pieceAffichee = id;
+
+  document.getElementById("fiche-piece-nom").textContent = piece.nom;
+  const details = document.getElementById("fiche-piece-details");
+  details.innerHTML = "";
+  const lignes = [
+    ["Usage", piece.usage],
+    ["Température cible", piece.temperatureCible ? piece.temperatureCible + " °C" : "non définie"],
+    ["Notes", piece.notes || "—"]
+  ];
+  lignes.forEach(function (ligne) {
+    const dt = document.createElement("dt");
+    dt.textContent = ligne[0];
+    const dd = document.createElement("dd");
+    dd.textContent = ligne[1];
+    details.appendChild(dt);
+    details.appendChild(dd);
+  });
+
+  const maintenant = new Date();
+  document.getElementById("champ-date-temperature").value = maintenant.toISOString().slice(0, 10);
+  document.getElementById("champ-heure-temperature").value =
+    String(maintenant.getHours()).padStart(2, "0") + ":" + String(maintenant.getMinutes()).padStart(2, "0");
+
+  afficherTemperatures();
+
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-fiche-piece";
+  });
+}
+
+document.getElementById("bouton-retour-pieces").addEventListener("click", function () {
+  pieceAffichee = null;
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-pieces";
+  });
+});
+
+document.getElementById("formulaire-temperature").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!pieceAffichee) return;
+
+  donnees.relevesTemperature.push({
+    id: nouvelId("temp"),
+    pieceId: pieceAffichee,
+    date: document.getElementById("champ-date-temperature").value,
+    heure: document.getElementById("champ-heure-temperature").value,
+    valeur: Number(document.getElementById("champ-temperature").value)
+  });
+
+  sauvegarderDonnees(donnees);
+  document.getElementById("champ-temperature").value = "";
+  afficherTemperatures();
+});
+
+function afficherTemperatures() {
+  const releves = donnees.relevesTemperature
+    .filter(function (r) { return r.pieceId === pieceAffichee; })
+    .sort(function (a, b) {
+      const cleA = a.date + " " + a.heure;
+      const cleB = b.date + " " + b.heure;
+      return cleA < cleB ? -1 : 1;
+    });
+
+  const liste = document.getElementById("liste-temperatures");
+  liste.innerHTML = "";
+  document.getElementById("temperature-vide").hidden = releves.length > 0;
+  document.getElementById("courbe-temperature").hidden = releves.length < 2;
+
+  releves.slice().reverse().forEach(function (releve) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(releve.date) + " " + releve.heure + " — " + releve.valeur + " °C";
+    li.appendChild(texte);
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.id !== releve.id; });
+      sauvegarderDonnees(donnees);
+      afficherTemperatures();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+
+  const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
+  const points = releves.map(function (r) {
+    return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
+  });
+  dessinerCourbe(
+    document.getElementById("courbe-temperature"),
+    points,
+    "°C",
+    piece ? piece.temperatureCible : null
+  );
+}
+document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
 afficherPieces();
 
 document.getElementById("bouton-enregistrer-notes").addEventListener("click", function () {

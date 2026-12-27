@@ -106,6 +106,29 @@
         </form>
     </section>
 
+    <section id="ecran-fiche-piece" hidden>
+        <button id="bouton-retour-pieces">← Retour aux pièces</button>
+        <h2 id="fiche-piece-nom"></h2>
+        <dl id="fiche-piece-details"></dl>
+
+        <h3>Relevés de température</h3>
+        <canvas id="courbe-temperature" width="640" height="360"></canvas>
+        <p id="temperature-vide">Aucun relevé pour le moment.</p>
+        <ul id="liste-temperatures"></ul>
+        <form id="formulaire-temperature">
+            <label>Date
+            <input type="date" id="champ-date-temperature" required>
+            </label>
+            <label>Heure
+            <input type="time" id="champ-heure-temperature" required>
+            </label>
+            <label>Température (°C)
+            <input type="number" id="champ-temperature" min="-10" max="45" step="0.1" required placeholder="ex : 23.5">
+            </label>
+            <button type="submit">Ajouter le relevé</button>
+        </form>
+    </section>
+
     <section id="ecran-calendrier" hidden>
       <h2>Calendrier</h2>
       <p>Aucun rendez-vous pour le moment.</p>
