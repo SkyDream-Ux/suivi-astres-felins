@@ -92,6 +92,17 @@ form button {
 #fiche-details dd { margin: 0; }
 #fiche-notes { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 10px; }
 
+.carte-portee {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.carte-portee h3 { margin: 0 0 8px; }
+.carte-portee ul { list-style: none; padding: 0; margin: 8px 0; }
+.carte-portee li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
+.carte-portee li span { flex: 1; }
+
 #courbe-poids { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
 #liste-releves { list-style: none; padding: 0; }
 #liste-releves li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }

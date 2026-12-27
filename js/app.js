@@ -51,6 +51,7 @@ function afficherChats() {
     li.appendChild(boutonSupprimer);
 
     liste.appendChild(li);
+    remplirSelectMeres()
   });
 }
 
@@ -476,6 +477,197 @@ function afficherTemperatures() {
     piece ? piece.temperatureCible : null
   );
 }
+
+function remplirSelectMeres() {
+  const select = document.getElementById("champ-portee-mere");
+  const valeurActuelle = select.value;
+  select.innerHTML = "";
+
+  const femelles = donnees.chats.filter(function (c) { return c.sexe === "femelle"; });
+  if (femelles.length === 0) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Ajoute d'abord une chatte dans l'onglet Chats";
+    select.appendChild(option);
+    return;
+  }
+
+  femelles.forEach(function (chatte) {
+    const option = document.createElement("option");
+    option.value = chatte.id;
+    option.textContent = chatte.nom + " (" + chatte.statut + ")";
+    select.appendChild(option);
+  });
+  if (valeurActuelle) select.value = valeurActuelle;
+}
+
+let porteeEnModification = null;
+const formulairePortee = document.getElementById("formulaire-portee");
+
+formulairePortee.addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+
+  const valeurs = {
+    mereId: document.getElementById("champ-portee-mere").value,
+    pereNom: document.getElementById("champ-portee-pere").value.trim(),
+    dateNaissance: document.getElementById("champ-portee-naissance").value
+  };
+  if (!valeurs.mereId) {
+    alert("Choisis une mère parmi tes chattes.");
+    return;
+  }
+
+  if (porteeEnModification) {
+    const portee = donnees.portees.find(function (p) { return p.id === porteeEnModification; });
+    Object.assign(portee, valeurs);
+  } else {
+    valeurs.id = nouvelId("portee");
+    valeurs.chatons = [];
+    donnees.portees.push(valeurs);
+  }
+
+  sauvegarderDonnees(donnees);
+  afficherPortees();
+  reinitialiserFormulairePortee();
+});
+
+function reinitialiserFormulairePortee() {
+  formulairePortee.reset();
+  remplirSelectMeres();
+  porteeEnModification = null;
+  document.getElementById("titre-formulaire-portee").textContent = "Nouvelle portée";
+  document.getElementById("bouton-valider-portee").textContent = "Créer la portée";
+  document.getElementById("bouton-annuler-portee").hidden = true;
+}
+
+
+function nomChat(id) {
+  const chat = donnees.chats.find(function (c) { return c.id === id; });
+  return chat ? chat.nom : "chat supprimé";
+}
+
+function afficherPortees() {
+  const conteneur = document.getElementById("liste-portees");
+  conteneur.innerHTML = "";
+  document.getElementById("portees-vide").hidden = donnees.portees.length > 0;
+
+  const porteesTriees = donnees.portees.slice().sort(function (a, b) {
+    return a.dateNaissance < b.dateNaissance ? 1 : -1;
+  });
+
+  porteesTriees.forEach(function (portee) {
+    const carte = document.createElement("div");
+    carte.className = "carte-portee";
+
+    const titre = document.createElement("h3");
+    titre.textContent = "Portée de " + nomChat(portee.mereId)
+      + " — née le " + formaterDate(portee.dateNaissance)
+      + " (" + calculerAge(portee.dateNaissance) + ")";
+    carte.appendChild(titre);
+
+    if (portee.pereNom) {
+      const pere = document.createElement("p");
+      pere.textContent = "Père : " + portee.pereNom;
+      carte.appendChild(pere);
+    }
+
+    const listeChatons = document.createElement("ul");
+    if (portee.chatons.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "Aucun chaton enregistré.";
+      listeChatons.appendChild(li);
+    }
+    portee.chatons.forEach(function (chaton, index) {
+      const li = document.createElement("li");
+      const texte = document.createElement("span");
+      texte.textContent = (chaton.nom || "Chaton " + (index + 1))
+        + " — " + (chaton.sexe === "femelle" ? "femelle" : "mâle")
+        + (chaton.robe ? ", " + chaton.robe : "")
+        + (chaton.reserve ? " — réservé" : " — disponible");
+      li.appendChild(texte);
+
+      const boutonReserve = document.createElement("button");
+      boutonReserve.textContent = chaton.reserve ? "Libérer" : "Réserver";
+      boutonReserve.addEventListener("click", function () {
+        chaton.reserve = !chaton.reserve;
+        sauvegarderDonnees(donnees);
+        afficherPortees();
+      });
+      li.appendChild(boutonReserve);
+
+      const boutonSupprimer = document.createElement("button");
+      boutonSupprimer.textContent = "Supprimer";
+      boutonSupprimer.addEventListener("click", function () {
+        if (confirm("Retirer ce chaton de la portée ?")) {
+          portee.chatons.splice(index, 1);
+          sauvegarderDonnees(donnees);
+          afficherPortees();
+        }
+      });
+      li.appendChild(boutonSupprimer);
+
+      listeChatons.appendChild(li);
+    });
+    carte.appendChild(listeChatons);
+
+    // Mini-formulaire d'ajout de chaton, propre à cette portée
+    const formChaton = document.createElement("form");
+    formChaton.innerHTML =
+      '<input type="text" placeholder="Nom (optionnel)" class="chaton-nom"> ' +
+      '<select class="chaton-sexe"><option value="femelle">Femelle</option><option value="male">Mâle</option></select> ' +
+      '<input type="text" placeholder="Robe" class="chaton-robe"> ' +
+      '<button type="submit">Ajouter le chaton</button>';
+    formChaton.addEventListener("submit", function (evenement) {
+      evenement.preventDefault();
+      portee.chatons.push({
+        nom: formChaton.querySelector(".chaton-nom").value.trim(),
+        sexe: formChaton.querySelector(".chaton-sexe").value,
+        robe: formChaton.querySelector(".chaton-robe").value.trim(),
+        reserve: false
+      });
+      sauvegarderDonnees(donnees);
+      afficherPortees();
+    });
+    carte.appendChild(formChaton);
+
+    const actions = document.createElement("p");
+    const boutonModifier = document.createElement("button");
+    boutonModifier.textContent = "Modifier la portée";
+    boutonModifier.addEventListener("click", function () {
+      porteeEnModification = portee.id;
+      remplirSelectMeres();
+      document.getElementById("champ-portee-mere").value = portee.mereId;
+      document.getElementById("champ-portee-pere").value = portee.pereNom || "";
+      document.getElementById("champ-portee-naissance").value = portee.dateNaissance;
+      document.getElementById("titre-formulaire-portee").textContent = "Modifier la portée";
+      document.getElementById("bouton-valider-portee").textContent = "Enregistrer";
+      document.getElementById("bouton-annuler-portee").hidden = false;
+      formulairePortee.scrollIntoView();
+    });
+    actions.appendChild(boutonModifier);
+
+    const boutonSupprimerPortee = document.createElement("button");
+    boutonSupprimerPortee.textContent = "Supprimer la portée";
+    boutonSupprimerPortee.addEventListener("click", function () {
+      if (confirm("Supprimer cette portée et ses chatons ?")) {
+        donnees.portees = donnees.portees.filter(function (p) { return p.id !== portee.id; });
+        sauvegarderDonnees(donnees);
+        afficherPortees();
+      }
+    });
+    actions.appendChild(boutonSupprimerPortee);
+    carte.appendChild(actions);
+
+    conteneur.appendChild(carte);
+  });
+}
+
+afficherPortees();
+remplirSelectMeres();
+
+
+document.getElementById("bouton-annuler-portee").addEventListener("click", reinitialiserFormulairePortee);
+
 document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
 afficherPieces();
 

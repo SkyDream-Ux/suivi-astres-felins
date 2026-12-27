@@ -72,8 +72,24 @@
     </section>
 
     <section id="ecran-portees" hidden>
-      <h2>Portées</h2>
-      <p>Aucune portée pour le moment.</p>
+        <h2>Portées</h2>
+        <p id="portees-vide">Aucune portée pour le moment.</p>
+        <div id="liste-portees"></div>
+
+        <form id="formulaire-portee">
+            <h3 id="titre-formulaire-portee">Nouvelle portée</h3>
+            <label>Mère
+            <select id="champ-portee-mere" required></select>
+            </label>
+            <label>Père (nom, si connu)
+            <input type="text" id="champ-portee-pere">
+            </label>
+            <label>Date de naissance
+            <input type="date" id="champ-portee-naissance" required>
+            </label>
+            <button type="submit" id="bouton-valider-portee">Créer la portée</button>
+            <button type="button" id="bouton-annuler-portee" hidden>Annuler la modification</button>
+        </form>
     </section>
 
     <section id="ecran-pieces" hidden>
