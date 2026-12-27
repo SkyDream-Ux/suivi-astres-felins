@@ -266,6 +266,97 @@ function dessinerCourbe(releves) {
   });
 }
 
+let pieceEnModification = null;
+
+function afficherPieces() {
+  const liste = document.getElementById("liste-pieces");
+  const messageVide = document.getElementById("pieces-vide");
+  liste.innerHTML = "";
+  messageVide.hidden = donnees.pieces.length > 0;
+
+  donnees.pieces.forEach(function (piece) {
+    const li = document.createElement("li");
+
+    const texte = document.createElement("span");
+    texte.textContent = piece.nom + " — " + piece.usage
+      + (piece.temperatureCible ? " — cible " + piece.temperatureCible + " °C" : "");
+    li.appendChild(texte);
+
+    const boutonModifier = document.createElement("button");
+    boutonModifier.textContent = "Modifier";
+    boutonModifier.addEventListener("click", function () {
+      commencerModificationPiece(piece);
+    });
+    li.appendChild(boutonModifier);
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      if (confirm("Supprimer la pièce " + piece.nom + " ?")) {
+        donnees.pieces = donnees.pieces.filter(function (p) { return p.id !== piece.id; });
+        // Nettoyer aussi ses relevés et tâches, pour ne pas laisser d'orphelins
+        donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.pieceId !== piece.id; });
+        donnees.tachesNettoyage = donnees.tachesNettoyage.filter(function (t) { return t.pieceId !== piece.id; });
+        sauvegarderDonnees(donnees);
+        afficherPieces();
+      }
+    });
+    li.appendChild(boutonSupprimer);
+
+    liste.appendChild(li);
+  });
+}
+
+const formulairePiece = document.getElementById("formulaire-piece");
+
+formulairePiece.addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+
+  const temperature = document.getElementById("champ-piece-temperature").value;
+  const valeurs = {
+    nom: document.getElementById("champ-piece-nom").value.trim(),
+    usage: document.getElementById("champ-piece-usage").value,
+    temperatureCible: temperature === "" ? null : Number(temperature),
+    notes: document.getElementById("champ-piece-notes").value
+  };
+
+  if (pieceEnModification) {
+    const piece = donnees.pieces.find(function (p) { return p.id === pieceEnModification; });
+    Object.assign(piece, valeurs);
+  } else {
+    valeurs.id = nouvelId("piece");
+    donnees.pieces.push(valeurs);
+  }
+
+  sauvegarderDonnees(donnees);
+  afficherPieces();
+  reinitialiserFormulairePiece();
+});
+
+function reinitialiserFormulairePiece() {
+  formulairePiece.reset();
+  pieceEnModification = null;
+  document.getElementById("titre-formulaire-piece").textContent = "Ajouter une pièce";
+  document.getElementById("bouton-valider-piece").textContent = "Ajouter";
+  document.getElementById("bouton-annuler-piece").hidden = true;
+}
+
+function commencerModificationPiece(piece) {
+  pieceEnModification = piece.id;
+  document.getElementById("champ-piece-nom").value = piece.nom;
+  document.getElementById("champ-piece-usage").value = piece.usage;
+  document.getElementById("champ-piece-temperature").value = piece.temperatureCible ?? "";
+  document.getElementById("champ-piece-notes").value = piece.notes || "";
+  document.getElementById("titre-formulaire-piece").textContent = "Modifier " + piece.nom;
+  document.getElementById("bouton-valider-piece").textContent = "Enregistrer";
+  document.getElementById("bouton-annuler-piece").hidden = false;
+  formulairePiece.scrollIntoView();
+}
+
+document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
+
+afficherPieces();
+
 document.getElementById("bouton-enregistrer-notes").addEventListener("click", function () {
   const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
   if (!chat) return;

@@ -76,6 +76,16 @@ form button {
   font-size: 16px;
   cursor: pointer;
 }
+#liste-chats, #liste-pieces { list-style: none; padding: 0; }
+#liste-chats li, #liste-pieces li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 0; border-bottom: 1px solid #eee;
+}
+#liste-pieces li span { flex: 1; }
+#liste-chats button, #liste-pieces button {
+  padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
+  background: white; font-size: 14px; cursor: pointer;
+}
 
 #fiche-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
 #fiche-details dt { font-weight: bold; color: #666; }
