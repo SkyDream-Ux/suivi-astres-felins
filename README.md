@@ -9,8 +9,8 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - Suivre l'etats des pieces de l'élevage (planning de nettoyage, temperature, ..)
 
 ## Fonctionnalités prévues
-- [ ] Liste des chats avec fiche détaillée
-- [ ] Ajout, modification, suppression d'un chat
+- [X] Liste des chats avec fiche détaillée
+- [X] Ajout, modification, suppression d'un chat
 - [ ] Ajout, modification, suppression d'une piece
 - [ ] Portées et chatons rattachés à leur mère
 - [ ] Rendez-vous véto avec dates et rappels
