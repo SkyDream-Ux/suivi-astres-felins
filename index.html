@@ -56,6 +56,19 @@
             <textarea id="fiche-notes" rows="4" placeholder="Caractère, santé, particularités..."></textarea>
         </label>
         <button id="bouton-enregistrer-notes">Enregistrer les notes</button>
+        <h3>Relevés de poids</h3>
+        <canvas id="courbe-poids" width="640" height="360"></canvas>
+        <p id="poids-vide">Aucun relevé pour le moment.</p>
+        <ul id="liste-releves"></ul>
+        <form id="formulaire-poids">
+        <label>Date
+            <input type="date" id="champ-date-poids" required>
+        </label>
+        <label>Poids en grammes
+            <input type="number" id="champ-poids" min="1" step="1" required placeholder="ex : 4200">
+        </label>
+        <button type="submit">Ajouter le relevé</button>
+        </form>
     </section>
 
     <section id="ecran-portees" hidden>

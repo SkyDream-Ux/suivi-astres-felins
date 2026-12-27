@@ -140,6 +140,8 @@ function ouvrirFiche(id) {
   chatAffiche = id;
 
   document.getElementById("fiche-nom").textContent = chat.nom;
+  document.getElementById("champ-date-poids").value = new Date().toISOString().slice(0, 10);
+  afficherReleves();
 
   const details = document.getElementById("fiche-details");
   details.innerHTML = "";
@@ -165,6 +167,104 @@ function ouvrirFiche(id) {
     section.hidden = section.id !== "ecran-fiche-chat";
   });
 }
+function relevesDuChat() {
+  return donnees.relevesPoids
+    .filter(function (r) { return r.chatId === chatAffiche; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+}
+
+function afficherReleves() {
+  const releves = relevesDuChat();
+  const liste = document.getElementById("liste-releves");
+  liste.innerHTML = "";
+  document.getElementById("poids-vide").hidden = releves.length > 0;
+  document.getElementById("courbe-poids").hidden = releves.length < 2;
+
+  // Historique du plus récent au plus ancien
+  releves.slice().reverse().forEach(function (releve) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(releve.date) + " — " + releve.grammes + " g";
+    li.appendChild(texte);
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
+      sauvegarderDonnees(donnees);
+      afficherReleves();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+
+  dessinerCourbe(releves);
+}
+
+function dessinerCourbe(releves) {
+  const canvas = document.getElementById("courbe-poids");
+  const ctx = canvas.getContext("2d");
+  const largeur = canvas.width;
+  const hauteur = canvas.height;
+  const marge = 50;
+  ctx.clearRect(0, 0, largeur, hauteur);
+  if (releves.length < 2) return;
+
+  const temps = releves.map(function (r) { return new Date(r.date).getTime(); });
+  const poids = releves.map(function (r) { return r.grammes; });
+  const tempsMin = Math.min.apply(null, temps);
+  const tempsMax = Math.max.apply(null, temps);
+  let poidsMin = Math.min.apply(null, poids);
+  let poidsMax = Math.max.apply(null, poids);
+  // Un peu d'air au-dessus et au-dessous de la courbe
+  const amplitude = (poidsMax - poidsMin) || 100;
+  poidsMin -= amplitude * 0.1;
+  poidsMax += amplitude * 0.1;
+
+  function x(tempsValeur) {
+    if (tempsMax === tempsMin) return largeur / 2;
+    return marge + (tempsValeur - tempsMin) / (tempsMax - tempsMin) * (largeur - marge * 2);
+  }
+  function y(poidsValeur) {
+    return hauteur - marge - (poidsValeur - poidsMin) / (poidsMax - poidsMin) * (hauteur - marge * 2);
+  }
+
+  // Axes
+  ctx.strokeStyle = "#ccc";
+  ctx.beginPath();
+  ctx.moveTo(marge, marge / 2);
+  ctx.lineTo(marge, hauteur - marge);
+  ctx.lineTo(largeur - marge / 2, hauteur - marge);
+  ctx.stroke();
+
+  // Étiquettes min et max
+  ctx.fillStyle = "#666";
+  ctx.font = "22px system-ui, sans-serif";
+  ctx.fillText(Math.round(poidsMax) + " g", 4, marge / 2 + 8);
+  ctx.fillText(Math.round(poidsMin) + " g", 4, hauteur - marge);
+  ctx.fillText(formaterDate(releves[0].date), marge, hauteur - marge + 32);
+  const derniereDate = formaterDate(releves[releves.length - 1].date);
+  ctx.fillText(derniereDate, largeur - marge - ctx.measureText(derniereDate).width, hauteur - marge + 32);
+
+  // La courbe
+  ctx.strokeStyle = "#e67e22";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  releves.forEach(function (releve, i) {
+    const px = x(temps[i]);
+    const py = y(releve.grammes);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  // Les points
+  ctx.fillStyle = "#e67e22";
+  releves.forEach(function (releve, i) {
+    ctx.beginPath();
+    ctx.arc(x(temps[i]), y(releve.grammes), 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
 
 document.getElementById("bouton-enregistrer-notes").addEventListener("click", function () {
   const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
@@ -179,6 +279,22 @@ document.getElementById("bouton-retour-chats").addEventListener("click", functio
   document.querySelectorAll("main section").forEach(function (section) {
     section.hidden = section.id !== "ecran-chats";
   });
+});
+
+document.getElementById("formulaire-poids").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!chatAffiche) return;
+
+  donnees.relevesPoids.push({
+    id: nouvelId("poids"),
+    chatId: chatAffiche,
+    date: document.getElementById("champ-date-poids").value,
+    grammes: Number(document.getElementById("champ-poids").value)
+  });
+
+  sauvegarderDonnees(donnees);
+  document.getElementById("champ-poids").value = "";
+  afficherReleves();
 });
 
 if ("serviceWorker" in navigator) {

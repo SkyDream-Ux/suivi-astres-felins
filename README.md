@@ -15,8 +15,8 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [ ] Portées et chatons rattachés à leur mère
 - [ ] Rendez-vous véto avec dates et rappels
 - [ ] Calendrier avec rapelle des soins à faire
-- [ ] Relever pondérale par Chatons / Chats
-- [ ] Relever des températures par piece
+- [X] Relever pondérale par Chatons / Chats (Courbe)
+- [ ] Relever des températures par piece (Courbe)
 - [ ] Planning de nettoyage par piece
 - [ ] Possibilité de faire des exports PDF concernant chats, chatons et pieces
 - [ ] Recherche et filtres
