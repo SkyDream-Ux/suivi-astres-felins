@@ -24,8 +24,8 @@ function donneesVides() {
 
 function chargerDonnees() {
   const brut = localStorage.getItem(CLE);
-  if (brut) return JSON.parse(brut);
-  return { chats: [], portees: [], rendezVous: [] };
+  if (!brut) return donneesVides();
+  return Object.assign(donneesVides(), JSON.parse(brut));
 }
 
 function sauvegarderDonnees(donnees) {

@@ -29,3 +29,7 @@ function afficherChats() {
 }
 
 afficherChats();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
