@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Suivi Astres Félins</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=1">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#e67e22">
 </head>
@@ -46,6 +46,16 @@
         <button type="submit" id="bouton-valider">Ajouter</button>
         <button type="button" id="bouton-annuler" hidden>Annuler la modification</button>
         </form>
+    </section>
+
+    <section id="ecran-fiche-chat" hidden>
+        <button id="bouton-retour-chats">← Retour aux chats</button>
+        <h2 id="fiche-nom"></h2>
+        <dl id="fiche-details"></dl>
+        <label>Notes
+            <textarea id="fiche-notes" rows="4" placeholder="Caractère, santé, particularités..."></textarea>
+        </label>
+        <button id="bouton-enregistrer-notes">Enregistrer les notes</button>
     </section>
 
     <section id="ecran-portees" hidden>
