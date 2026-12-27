@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi Astres Félins</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#e67e22">
+</head>
+<body>
+  <header>
+    <h1>Suivi Astres Félins</h1>
+  </header>
+
+  <main>
+    <section id="ecran-chats">
+      <h2>Chats</h2>
+      <p id="chats-vide">Aucun chat pour le moment.</p>
+      <ul id="liste-chats"></ul>
+    </section>
+
+    <section id="ecran-portees" hidden>
+      <h2>Portées</h2>
+      <p>Aucune portée pour le moment.</p>
+    </section>
+
+    <section id="ecran-pieces" hidden>
+      <h2>Pièces</h2>
+      <p>Aucune pièce pour le moment.</p>
+    </section>
+
+    <section id="ecran-calendrier" hidden>
+      <h2>Calendrier</h2>
+      <p>Aucun rendez-vous pour le moment.</p>
+    </section>
+  </main>
+
+  <nav id="onglets">
+    <button data-ecran="ecran-chats" class="actif">Chats</button>
+    <button data-ecran="ecran-portees">Portées</button>
+    <button data-ecran="ecran-pieces">Pièces</button>
+    <button data-ecran="ecran-calendrier">Calendrier</button>
+  </nav>
+
+  <script src="js/donnees.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,5 +1,27 @@
 const CLE = "suivi-astres-felins";
 
+function donneesVides() {
+
+  return {
+
+    chats: [],
+
+    portees: [],
+
+    rendezVous: [],
+
+    pieces: [],
+
+    relevesTemperature: [],
+
+    relevesPoids: [],
+
+    tachesNettoyage: []
+
+  };
+
+}
+
 function chargerDonnees() {
   const brut = localStorage.getItem(CLE);
   if (brut) return JSON.parse(brut);
