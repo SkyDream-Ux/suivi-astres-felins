@@ -18,6 +18,34 @@
       <h2>Chats</h2>
       <p id="chats-vide">Aucun chat pour le moment.</p>
       <ul id="liste-chats"></ul>
+      <form id="formulaire-chat">
+        <h3 id="titre-formulaire">Ajouter un chat</h3>
+        <label>Nom
+            <input type="text" id="champ-nom" required>
+        </label>
+        <label>Sexe
+            <select id="champ-sexe">
+            <option value="femelle">Femelle</option>
+            <option value="male">Mâle</option>
+            </select>
+        </label>
+        <label>Date de naissance
+            <input type="date" id="champ-naissance">
+        </label>
+        <label>Robe
+            <input type="text" id="champ-robe" placeholder="bleu, lilas, chocolat...">
+        </label>
+        <label>Statut
+            <select id="champ-statut">
+            <option value="reproductrice">Reproductrice</option>
+            <option value="reproducteur">Reproducteur</option>
+            <option value="chaton">Chaton</option>
+            <option value="retraite">Retraité</option>
+            </select>
+        </label>
+        <button type="submit" id="bouton-valider">Ajouter</button>
+        <button type="button" id="bouton-annuler" hidden>Annuler la modification</button>
+        </form>
     </section>
 
     <section id="ecran-portees" hidden>
