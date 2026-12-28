@@ -10,8 +10,17 @@
 </head>
 <body>
   <header>
+    <button id="bouton-menu" aria-label="Ouvrir le menu">☰</button>
     <h1>Suivi Astres Félins</h1>
   </header>
+  <div id="voile" hidden></div>
+
+  <nav id="menu-lateral">
+    <button data-ecran="ecran-chats" class="actif">Chats</button>
+    <button data-ecran="ecran-portees">Portées</button>
+    <button data-ecran="ecran-pieces">Pièces</button>
+    <button data-ecran="ecran-calendrier">Calendrier</button>
+  </nav>
 
   <main>
     <section id="ecran-chats">

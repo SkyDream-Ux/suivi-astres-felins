@@ -42,7 +42,20 @@ function nomChat(id) {
 }
 
 // ===== Navigation par onglets =====
-const boutons = document.querySelectorAll("#onglets button");
+
+const boutons = document.querySelectorAll("#menu-lateral button");
+const menuLateral = document.getElementById("menu-lateral");
+const voile = document.getElementById("voile");
+
+function ouvrirMenu() {
+  menuLateral.classList.add("ouvert");
+  voile.hidden = false;
+}
+
+function fermerMenu() {
+  menuLateral.classList.remove("ouvert");
+  voile.hidden = true;
+}
 
 boutons.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
@@ -54,8 +67,12 @@ boutons.forEach(function (bouton) {
     boutons.forEach(function (b) {
       b.classList.toggle("actif", b === bouton);
     });
+    fermerMenu();
   });
 });
+
+document.getElementById("bouton-menu").addEventListener("click", ouvrirMenu);
+voile.addEventListener("click", fermerMenu);
 
 // ===== Chats : liste et formulaire =====
 const formulaire = document.getElementById("formulaire-chat");
@@ -96,7 +113,9 @@ function afficherChats() {
     li.appendChild(boutonSupprimer);
 
     liste.appendChild(li);
+    
     remplirSelectMeres()
+    remplirSelectChatsRdv()
   });
 }
 
