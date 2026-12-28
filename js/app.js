@@ -1,3 +1,47 @@
+// ============================================================
+// Suivi Astres Félins — app.js
+// Organisation : état global, utilitaires, puis un bloc par
+// fonctionnalité, initialisation en fin de fichier.
+// ============================================================
+
+// ===== État global =====
+let donnees = chargerDonnees();
+let chatEnModification = null; // id du chat en cours d'édition, ou null
+let chatAffiche = null; // id du chat dont la fiche est ouverte
+let pieceEnModification = null;
+let pieceAffichee = null;
+let porteeEnModification = null;
+
+// ===== Utilitaires =====
+function nouvelId(prefixe) {
+  return prefixe + "-" + Date.now();
+}
+
+function formaterDate(iso) {
+  if (!iso) return "non renseignée";
+  const parties = iso.split("-");
+  return parties[2] + "/" + parties[1] + "/" + parties[0];
+}
+
+function calculerAge(iso) {
+  if (!iso) return "";
+  const naissance = new Date(iso);
+  const aujourdHui = new Date();
+  let mois = (aujourdHui.getFullYear() - naissance.getFullYear()) * 12
+           + (aujourdHui.getMonth() - naissance.getMonth());
+  if (aujourdHui.getDate() < naissance.getDate()) mois--;
+  if (mois < 24) return mois + " mois";
+  const ans = Math.floor(mois / 12);
+  const reste = mois % 12;
+  return ans + " an" + (ans > 1 ? "s" : "") + (reste ? " et " + reste + " mois" : "");
+}
+
+function nomChat(id) {
+  const chat = donnees.chats.find(function (c) { return c.id === id; });
+  return chat ? chat.nom : "chat supprimé";
+}
+
+// ===== Navigation par onglets =====
 const boutons = document.querySelectorAll("#onglets button");
 
 boutons.forEach(function (bouton) {
@@ -13,7 +57,8 @@ boutons.forEach(function (bouton) {
   });
 });
 
-let donnees = chargerDonnees();
+// ===== Chats : liste et formulaire =====
+const formulaire = document.getElementById("formulaire-chat");
 
 function afficherChats() {
   const liste = document.getElementById("liste-chats");
@@ -68,19 +113,6 @@ function commencerModification(chat) {
   formulaire.scrollIntoView();
 }
 
-document.getElementById("bouton-annuler").addEventListener("click", reinitialiserFormulaire);
-
-afficherChats();
-
-
-let chatEnModification = null; // id du chat en cours d'édition, ou null
-
-function nouvelId(prefixe) {
-  return prefixe + "-" + Date.now();
-}
-
-const formulaire = document.getElementById("formulaire-chat");
-
 formulaire.addEventListener("submit", function (evenement) {
   evenement.preventDefault(); // empêcher le rechargement de la page
 
@@ -114,27 +146,9 @@ function reinitialiserFormulaire() {
   document.getElementById("bouton-annuler").hidden = true;
 }
 
-let chatAffiche = null; // id du chat dont la fiche est ouverte
+document.getElementById("bouton-annuler").addEventListener("click", reinitialiserFormulaire);
 
-function formaterDate(iso) {
-  if (!iso) return "non renseignée";
-  const parties = iso.split("-");
-  return parties[2] + "/" + parties[1] + "/" + parties[0];
-}
-
-function calculerAge(iso) {
-  if (!iso) return "";
-  const naissance = new Date(iso);
-  const aujourdHui = new Date();
-  let mois = (aujourdHui.getFullYear() - naissance.getFullYear()) * 12
-           + (aujourdHui.getMonth() - naissance.getMonth());
-  if (aujourdHui.getDate() < naissance.getDate()) mois--;
-  if (mois < 24) return mois + " mois";
-  const ans = Math.floor(mois / 12);
-  const reste = mois % 12;
-  return ans + " an" + (ans > 1 ? "s" : "") + (reste ? " et " + reste + " mois" : "");
-}
-
+// ===== Fiche chat : détails, notes, relevés de poids =====
 function ouvrirFiche(id) {
   const chat = donnees.chats.find(function (c) { return c.id === id; });
   if (!chat) return;
@@ -161,6 +175,16 @@ function ouvrirFiche(id) {
     details.appendChild(dt);
     details.appendChild(dd);
   });
+
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  const prochains = donnees.rendezVous
+    .filter(function (r) { return !r.fait && (r.chatId === id || r.chatId === null); })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  const prochain = prochains[0];
+  document.getElementById("fiche-prochain-rdv").textContent = prochain
+    ? "Prochain soin : " + prochain.type + " le " + formaterDate(prochain.date)
+      + (prochain.date < aujourdHui ? " (en retard)" : "")
+    : "Aucun soin planifié.";
 
   document.getElementById("fiche-notes").value = chat.notes || "";
 
@@ -204,6 +228,38 @@ function afficherReleves() {
   dessinerCourbe(document.getElementById("courbe-poids"), points, "g", null);
 }
 
+document.getElementById("bouton-enregistrer-notes").addEventListener("click", function () {
+  const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
+  if (!chat) return;
+  chat.notes = document.getElementById("fiche-notes").value;
+  sauvegarderDonnees(donnees);
+  alert("Notes enregistrées pour " + chat.nom + ".");
+});
+
+document.getElementById("bouton-retour-chats").addEventListener("click", function () {
+  chatAffiche = null;
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-chats";
+  });
+});
+
+document.getElementById("formulaire-poids").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!chatAffiche) return;
+
+  donnees.relevesPoids.push({
+    id: nouvelId("poids"),
+    chatId: chatAffiche,
+    date: document.getElementById("champ-date-poids").value,
+    grammes: Number(document.getElementById("champ-poids").value)
+  });
+
+  sauvegarderDonnees(donnees);
+  document.getElementById("champ-poids").value = "";
+  afficherReleves();
+});
+
+// ===== Courbe générique (poids et températures) =====
 function dessinerCourbe(canvas, points, unite, cible) {
   // points : [{ temps: millisecondes, valeur: nombre, date: "AAAA-MM-JJ" }, ...] triés
   const ctx = canvas.getContext("2d");
@@ -284,7 +340,8 @@ function dessinerCourbe(canvas, points, unite, cible) {
   });
 }
 
-let pieceEnModification = null;
+// ===== Pièces : liste et formulaire =====
+const formulairePiece = document.getElementById("formulaire-piece");
 
 function afficherPieces() {
   const liste = document.getElementById("liste-pieces");
@@ -328,8 +385,6 @@ function afficherPieces() {
     liste.appendChild(li);
   });
 }
-
-const formulairePiece = document.getElementById("formulaire-piece");
 
 formulairePiece.addEventListener("submit", function (evenement) {
   evenement.preventDefault();
@@ -375,8 +430,9 @@ function commencerModificationPiece(piece) {
   formulairePiece.scrollIntoView();
 }
 
-let pieceAffichee = null;
+document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
 
+// ===== Fiche pièce et relevés de température =====
 function ouvrirFichePiece(id) {
   const piece = donnees.pieces.find(function (p) { return p.id === id; });
   if (!piece) return;
@@ -478,6 +534,9 @@ function afficherTemperatures() {
   );
 }
 
+// ===== Portées et chatons =====
+const formulairePortee = document.getElementById("formulaire-portee");
+
 function remplirSelectMeres() {
   const select = document.getElementById("champ-portee-mere");
   const valeurActuelle = select.value;
@@ -500,9 +559,6 @@ function remplirSelectMeres() {
   });
   if (valeurActuelle) select.value = valeurActuelle;
 }
-
-let porteeEnModification = null;
-const formulairePortee = document.getElementById("formulaire-portee");
 
 formulairePortee.addEventListener("submit", function (evenement) {
   evenement.preventDefault();
@@ -538,12 +594,6 @@ function reinitialiserFormulairePortee() {
   document.getElementById("titre-formulaire-portee").textContent = "Nouvelle portée";
   document.getElementById("bouton-valider-portee").textContent = "Créer la portée";
   document.getElementById("bouton-annuler-portee").hidden = true;
-}
-
-
-function nomChat(id) {
-  const chat = donnees.chats.find(function (c) { return c.id === id; });
-  return chat ? chat.nom : "chat supprimé";
 }
 
 function afficherPortees() {
@@ -662,45 +712,107 @@ function afficherPortees() {
   });
 }
 
-afficherPortees();
-remplirSelectMeres();
+// ===== Calendrier et plannification =====
+
+function remplirSelectChatsRdv() {
+  const select = document.getElementById("champ-rdv-chat");
+  const valeurActuelle = select.value;
+  select.innerHTML = "";
+
+  const optionTous = document.createElement("option");
+  optionTous.value = "";
+  optionTous.textContent = "Tous les chats";
+  select.appendChild(optionTous);
+
+  donnees.chats.forEach(function (chat) {
+    const option = document.createElement("option");
+    option.value = chat.id;
+    option.textContent = chat.nom;
+    select.appendChild(option);
+  });
+  select.value = valeurActuelle;
+}
+
+document.getElementById("formulaire-rendez-vous").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+
+  donnees.rendezVous.push({
+    id: nouvelId("rdv"),
+    chatId: document.getElementById("champ-rdv-chat").value || null,
+    type: document.getElementById("champ-rdv-type").value,
+    date: document.getElementById("champ-rdv-date").value,
+    motif: document.getElementById("champ-rdv-motif").value.trim(),
+    fait: false
+  });
+
+  sauvegarderDonnees(donnees);
+  evenement.target.reset();
+  remplirSelectChatsRdv();
+  afficherCalendrier();
+});
+
+function afficherCalendrier() {
+  const liste = document.getElementById("liste-rendez-vous");
+  liste.innerHTML = "";
+  document.getElementById("calendrier-vide").hidden = donnees.rendezVous.length > 0;
+
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+
+  const tries = donnees.rendezVous.slice().sort(function (a, b) {
+    // Les non-faits d'abord, puis par date croissante
+    if (a.fait !== b.fait) return a.fait ? 1 : -1;
+    return a.date < b.date ? -1 : 1;
+  });
+
+  tries.forEach(function (rdv) {
+    const li = document.createElement("li");
+    if (rdv.fait) li.className = "fait";
+    else if (rdv.date < aujourdHui) li.className = "retard";
+    else if (rdv.date === aujourdHui) li.className = "aujourdhui";
+
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(rdv.date) + " — " + rdv.type
+      + " — " + (rdv.chatId ? nomChat(rdv.chatId) : "tous les chats")
+      + (rdv.motif ? " (" + rdv.motif + ")" : "")
+      + (!rdv.fait && rdv.date < aujourdHui ? " — EN RETARD" : "")
+      + (!rdv.fait && rdv.date === aujourdHui ? " — aujourd'hui" : "");
+    li.appendChild(texte);
+
+    const boutonFait = document.createElement("button");
+    boutonFait.textContent = rdv.fait ? "À refaire" : "Fait";
+    boutonFait.addEventListener("click", function () {
+      rdv.fait = !rdv.fait;
+      sauvegarderDonnees(donnees);
+      afficherCalendrier();
+    });
+    li.appendChild(boutonFait);
+
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      if (confirm("Supprimer ce rendez-vous ?")) {
+        donnees.rendezVous = donnees.rendezVous.filter(function (r) { return r.id !== rdv.id; });
+        sauvegarderDonnees(donnees);
+        afficherCalendrier();
+      }
+    });
+    li.appendChild(boutonSupprimer);
+
+    liste.appendChild(li);
+  });
+}
+
 
 
 document.getElementById("bouton-annuler-portee").addEventListener("click", reinitialiserFormulairePortee);
 
-document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
+// ===== Initialisation =====
+afficherChats();
 afficherPieces();
-
-document.getElementById("bouton-enregistrer-notes").addEventListener("click", function () {
-  const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
-  if (!chat) return;
-  chat.notes = document.getElementById("fiche-notes").value;
-  sauvegarderDonnees(donnees);
-  alert("Notes enregistrées pour " + chat.nom + ".");
-});
-
-document.getElementById("bouton-retour-chats").addEventListener("click", function () {
-  chatAffiche = null;
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-chats";
-  });
-});
-
-document.getElementById("formulaire-poids").addEventListener("submit", function (evenement) {
-  evenement.preventDefault();
-  if (!chatAffiche) return;
-
-  donnees.relevesPoids.push({
-    id: nouvelId("poids"),
-    chatId: chatAffiche,
-    date: document.getElementById("champ-date-poids").value,
-    grammes: Number(document.getElementById("champ-poids").value)
-  });
-
-  sauvegarderDonnees(donnees);
-  document.getElementById("champ-poids").value = "";
-  afficherReleves();
-});
+afficherPortees();
+remplirSelectMeres();
+afficherCalendrier();
+remplirSelectChatsRdv();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");

@@ -103,7 +103,8 @@ form button {
 .carte-portee li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
 .carte-portee li span { flex: 1; }
 
-#courbe-poids & courbe-temperature { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
+#courbe-poids { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
+#courbe-temperature { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
 #liste-releves { list-style: none; padding: 0; }
 #liste-releves li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
 #liste-releves li span { flex: 1; }

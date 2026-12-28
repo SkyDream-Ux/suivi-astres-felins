@@ -52,6 +52,7 @@
         <button id="bouton-retour-chats">← Retour aux chats</button>
         <h2 id="fiche-nom"></h2>
         <dl id="fiche-details"></dl>
+        <p id="fiche-prochain-rdv"></p>
         <label>Notes
             <textarea id="fiche-notes" rows="4" placeholder="Caractère, santé, particularités..."></textarea>
         </label>
@@ -146,8 +147,33 @@
     </section>
 
     <section id="ecran-calendrier" hidden>
-      <h2>Calendrier</h2>
-      <p>Aucun rendez-vous pour le moment.</p>
+        <h2>Calendrier</h2>
+        <p id="calendrier-vide">Aucun rendez-vous ni soin planifié.</p>
+        <ul id="liste-rendez-vous"></ul>
+
+        <form id="formulaire-rendez-vous">
+            <h3>Planifier</h3>
+            <label>Chat concerné
+            <select id="champ-rdv-chat"></select>
+            </label>
+            <label>Type
+            <select id="champ-rdv-type">
+                <option value="Rendez-vous véto">Rendez-vous véto</option>
+                <option value="Vaccin">Vaccin</option>
+                <option value="Vermifuge">Vermifuge</option>
+                <option value="Antiparasitaire">Antiparasitaire</option>
+                <option value="Soin">Soin</option>
+                <option value="Autre">Autre</option>
+            </select>
+            </label>
+            <label>Date
+            <input type="date" id="champ-rdv-date" required>
+            </label>
+            <label>Précision (optionnel)
+            <input type="text" id="champ-rdv-motif" placeholder="ex : rappel, contrôle, clinique de la Thur...">
+            </label>
+            <button type="submit">Planifier</button>
+        </form>
     </section>
   </main>
 
