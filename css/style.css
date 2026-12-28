@@ -1,3 +1,10 @@
+/* ============================================================
+   Suivi Astres Félins — style.css
+   Organisation : base, en-tête et navigation, formulaires,
+   listes, fiches, courbes, portées, calendrier.
+   ============================================================ */
+
+/* ===== Base ===== */
 * { box-sizing: border-box; }
 
 body {
@@ -6,6 +13,9 @@ body {
   padding-bottom: 64px; /* la place pour la barre d'onglets */
 }
 
+main { padding: 16px; }
+
+/* ===== En-tête ===== */
 header {
   background: #e67e22;
   color: white;
@@ -14,8 +24,7 @@ header {
 
 header h1 { margin: 0; font-size: 20px; }
 
-main { padding: 16px; }
-
+/* ===== Navigation par onglets (barre du bas) ===== */
 #onglets {
   position: fixed;
   bottom: 0;
@@ -41,6 +50,7 @@ main { padding: 16px; }
   font-weight: bold;
 }
 
+/* ===== Formulaires ===== */
 form label { display: block; margin: 12px 0; }
 form input, form select {
   display: block;
@@ -54,20 +64,19 @@ form button {
   margin-right: 8px;
   font-size: 16px;
 }
-#liste-chats { list-style: none; padding: 0; }
 
-#liste-chats li span { flex: 1; }
-
-#liste-chats button {
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: white;
-  font-size: 14px;
-  cursor: pointer;
+/* ===== Listes : chats et pièces ===== */
+#liste-chats, #liste-pieces { list-style: none; padding: 0; }
+#liste-chats li, #liste-pieces li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 0; border-bottom: 1px solid #eee;
 }
-
-#liste-chats .nom-chat {
+#liste-chats li span, #liste-pieces li span { flex: 1; }
+#liste-chats button, #liste-pieces button {
+  padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
+  background: white; font-size: 14px; cursor: pointer;
+}
+#liste-chats .nom-chat, #liste-pieces .nom-piece {
   flex: 1;
   text-align: left;
   border: none;
@@ -76,22 +85,26 @@ form button {
   font-size: 16px;
   cursor: pointer;
 }
-#liste-chats, #liste-pieces { list-style: none; padding: 0; }
-#liste-chats li, #liste-pieces li {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 0; border-bottom: 1px solid #eee;
-}
-#liste-pieces li span { flex: 1; }
-#liste-chats button, #liste-pieces button {
-  padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
-  background: white; font-size: 14px; cursor: pointer;
-}
 
-#fiche-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
-#fiche-details dt { font-weight: bold; color: #666; }
-#fiche-details dd { margin: 0; }
+/* ===== Fiches : détails et notes ===== */
+#fiche-details, #fiche-piece-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+#fiche-details dt, #fiche-piece-details dt { font-weight: bold; color: #666; }
+#fiche-details dd, #fiche-piece-details dd { margin: 0; }
 #fiche-notes { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 10px; }
 
+/* ===== Courbes et historiques de relevés ===== */
+#courbe-poids, #courbe-temperature {
+  width: 100%; height: auto;
+  background: #fffaf5; border: 1px solid #eee; border-radius: 8px;
+}
+#liste-releves, #liste-temperatures { list-style: none; padding: 0; }
+#liste-releves li, #liste-temperatures li {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid #f3f3f3;
+}
+#liste-releves li span, #liste-temperatures li span { flex: 1; }
+
+/* ===== Portées ===== */
 .carte-portee {
   border: 1px solid #eee;
   border-radius: 12px;
@@ -103,18 +116,12 @@ form button {
 .carte-portee li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
 .carte-portee li span { flex: 1; }
 
-#courbe-poids { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
-#courbe-temperature { width: 100%; height: auto; background: #fffaf5; border: 1px solid #eee; border-radius: 8px; }
-#liste-releves { list-style: none; padding: 0; }
-#liste-releves li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
-#liste-releves li span { flex: 1; }
-
+/* ===== Calendrier des soins ===== */
 #liste-rendez-vous { list-style: none; padding: 0; }
 #liste-rendez-vous li {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 0; border-bottom: 1px solid #eee;
 }
-
 #liste-rendez-vous li span { flex: 1; }
 #liste-rendez-vous li.retard span { color: #c0392b; font-weight: bold; }
 #liste-rendez-vous li.aujourdhui span { color: #e67e22; font-weight: bold; }
