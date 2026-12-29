@@ -11,7 +11,7 @@
 <body>
   <header>
     <button id="bouton-menu" aria-label="Ouvrir le menu">☰</button>
-    <h1>Suivi Astres Félins</h1>
+    <h1 id="titre-app">Suivi Astres Félins</h1>
   </header>
   <div id="voile" hidden></div>
 
@@ -21,7 +21,10 @@
     <button data-ecran="ecran-portees">Portées</button>
     <button data-ecran="ecran-pieces">Pièces</button>
     <button data-ecran="ecran-calendrier">Calendrier</button>
-    <button data-ecran="ecran-parametres">Paramètres</button>
+    <div id="menu-bas">
+      <div id="menu-veterinaire"></div>
+      <button data-ecran="ecran-parametres">Paramètres</button>
+    </div>
   </nav>
 
   <main>
@@ -266,6 +269,12 @@
         </label>
         <label>Vétérinaire habituel
             <input type="text" id="champ-param-veterinaire">
+        </label>
+        <label>Téléphone du vétérinaire
+            <input type="tel" id="champ-param-veterinaire-tel" placeholder="06 00 00 00 00">
+        </label>
+        <label>E-mail du vétérinaire
+            <input type="email" id="champ-param-veterinaire-email" placeholder="cabinet@exemple.fr">
         </label>
         <button type="submit">Enregistrer</button>
         </form>

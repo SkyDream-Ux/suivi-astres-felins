@@ -267,3 +267,15 @@ button:focus { outline: none; }
 .bloc-bord p { margin: 6px 0; }
 .alerte-rouge { color: #c0392b; font-weight: bold; }
 .alerte-orange { color: #e67e22; font-weight: bold; }
+
+/* ===== Menu : bas épinglé et vétérinaire (session 27) ===== */
+#menu-lateral { display: flex; flex-direction: column; }
+#menu-bas { margin-top: auto; border-top: 1px solid #eee; padding-top: 8px; }
+.lien-veterinaire {
+  display: block;
+  padding: 14px 20px;
+  font-size: 17px;
+  color: #d35400;
+  text-decoration: none;
+  font-weight: bold;
+}

@@ -1155,11 +1155,37 @@ document.getElementById("formulaire-nettoyage").addEventListener("submit", funct
   afficherNettoyage();
 });
 
+function appliquerParametres() {
+  const p = donnees.parametres || {};
+  const titre = "Suivi - " + (p.nom || "Astres Félins");
+  document.getElementById("titre-app").textContent = titre;
+  document.title = titre;
+  const zone = document.getElementById("menu-veterinaire");
+  zone.innerHTML = "";
+  if (p.veterinaireTel) {
+    const appel = document.createElement("a");
+    appel.href = "tel:" + p.veterinaireTel.replace(/[^+0-9]/g, "");
+    appel.className = "lien-veterinaire";
+    appel.textContent = "📞 Appeler le vétérinaire";
+    zone.appendChild(appel);
+  }
+  if (p.veterinaireEmail) {
+    const mail = document.createElement("a");
+    mail.href = "mailto:" + p.veterinaireEmail;
+    mail.className = "lien-veterinaire";
+    mail.textContent = "✉️ Écrire au vétérinaire";
+    zone.appendChild(mail);
+  }
+}
+
 function remplirParametres() {
   const p = donnees.parametres || {};
   document.getElementById("champ-param-nom").value = p.nom || "";
   document.getElementById("champ-param-contact").value = p.contact || "";
   document.getElementById("champ-param-veterinaire").value = p.veterinaire || "";
+  document.getElementById("champ-param-veterinaire-tel").value = p.veterinaireTel || "";
+  document.getElementById("champ-param-veterinaire-email").value = p.veterinaireEmail || "";
+  appliquerParametres();
 }
 
 document.getElementById("formulaire-parametres").addEventListener("submit", function (evenement) {
@@ -1167,9 +1193,12 @@ document.getElementById("formulaire-parametres").addEventListener("submit", func
   donnees.parametres = {
     nom: document.getElementById("champ-param-nom").value.trim(),
     contact: document.getElementById("champ-param-contact").value.trim(),
-    veterinaire: document.getElementById("champ-param-veterinaire").value.trim()
+    veterinaire: document.getElementById("champ-param-veterinaire").value.trim(),
+    veterinaireTel: document.getElementById("champ-param-veterinaire-tel").value.trim(),
+    veterinaireEmail: document.getElementById("champ-param-veterinaire-email").value.trim()
   };
   sauvegarderDonnees(donnees);
+  appliquerParametres();
   alert("Paramètres enregistrés.");
 });
 
