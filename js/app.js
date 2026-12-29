@@ -1145,6 +1145,10 @@ function echapperHtml(texte) {
 function exporterPdf(titre, corpsHtml) {
   const p = donnees.parametres || {};
   const fenetre = window.open("", "_blank");
+  if (!fenetre) {
+    alert("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
+    return;
+  }
   fenetre.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>"
     + echapperHtml(titre) + "</title><style>body{font-family:sans-serif;margin:40px;color:#222}"
     + "h1{color:#e67e22}table{border-collapse:collapse;width:100%}"
