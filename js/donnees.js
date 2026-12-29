@@ -16,7 +16,9 @@ function donneesVides() {
 
     relevesPoids: [],
 
-    tachesNettoyage: []
+    tachesNettoyage: [],
+
+    parametres: { nom: "", contact: "", veterinaire: "" }
 
   };
 

@@ -76,7 +76,7 @@ voile.addEventListener("click", fermerMenu);
 
 
 // ===== Formulaires repliables =====
-document.querySelectorAll(".bouton-ajouter").forEach(function (bouton) {
+document.querySelectorAll(".bouton-ajouter, .bouton-voir-soins").forEach(function (bouton) {
   bouton.addEventListener("click", function () {
     const formulaireCible = document.getElementById(bouton.dataset.formulaire);
     formulaireCible.hidden = !formulaireCible.hidden;
@@ -218,6 +218,7 @@ function ouvrirFiche(id) {
     : "Aucun soin planifié.";
 
   document.getElementById("fiche-notes").value = chat.notes || "";
+  remplirSoinsFiche("soins-fiche-chat", id);
 
   document.querySelectorAll("main section").forEach(function (section) {
     section.hidden = section.id !== "ecran-fiche-chat";
@@ -377,10 +378,13 @@ const formulairePiece = document.getElementById("formulaire-piece");
 function afficherPieces() {
   const liste = document.getElementById("liste-pieces");
   const messageVide = document.getElementById("pieces-vide");
+  const recherchePieces = (document.getElementById("recherche-pieces").value || "").toLowerCase();
   liste.innerHTML = "";
   messageVide.hidden = donnees.pieces.length > 0;
 
-  donnees.pieces.forEach(function (piece) {
+  donnees.pieces.filter(function (piece) {
+    return !recherchePieces || (piece.nom + " " + piece.usage).toLowerCase().includes(recherchePieces);
+  }).forEach(function (piece) {
     const li = document.createElement("li");
 
     const texte = document.createElement("button");
@@ -494,6 +498,7 @@ function ouvrirFichePiece(id) {
     String(maintenant.getHours()).padStart(2, "0") + ":" + String(maintenant.getMinutes()).padStart(2, "0");
 
   afficherTemperatures();
+  afficherNettoyage();
 
   document.querySelectorAll("main section").forEach(function (section) {
     section.hidden = section.id !== "ecran-fiche-piece";
@@ -632,6 +637,7 @@ function reinitialiserFormulairePortee() {
 
 function afficherPortees() {
   const conteneur = document.getElementById("liste-portees");
+  const recherchePortees = (document.getElementById("recherche-portees").value || "").toLowerCase();
   conteneur.innerHTML = "";
   document.getElementById("portees-vide").hidden = donnees.portees.length > 0;
 
@@ -639,7 +645,12 @@ function afficherPortees() {
     return a.dateNaissance < b.dateNaissance ? 1 : -1;
   });
 
-  porteesTriees.forEach(function (portee) {
+  porteesTriees.filter(function (portee) {
+    if (!recherchePortees) return true;
+    const texte = nomChat(portee.mereId) + " " + (portee.pereNom || "") + " "
+      + portee.chatons.map(function (c) { return c.nom || ""; }).join(" ");
+    return texte.toLowerCase().includes(recherchePortees);
+  }).forEach(function (portee) {
     const carte = document.createElement("div");
     carte.className = "carte-portee";
 
@@ -905,6 +916,7 @@ function ouvrirFicheChaton(porteeId, chatonId) {
 
   document.getElementById("champ-date-poids-chaton").value = aujourdHui;
   afficherRelevesChaton();
+  remplirSoinsFiche("soins-fiche-chaton", chatonAffiche);
 
   document.querySelectorAll("main section").forEach(function (section) {
     section.hidden = section.id !== "ecran-fiche-chaton";
@@ -964,6 +976,207 @@ document.getElementById("formulaire-poids-chaton").addEventListener("submit", fu
   afficherRelevesChaton();
 });
 
+
+// ===== Session 18 : soins repliables, nettoyage, recherche, sauvegarde, PDF, paramètres =====
+function remplirSoinsFiche(idListe, idAnimal) {
+  const liste = document.getElementById(idListe);
+  liste.innerHTML = "";
+  const soins = donnees.rendezVous
+    .filter(function (r) { return r.chatId === idAnimal || r.chatId === null; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (soins.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "Aucun soin enregistré.";
+    liste.appendChild(li);
+    return;
+  }
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  soins.forEach(function (r) {
+    const li = document.createElement("li");
+    li.textContent = formaterDate(r.date) + " — " + r.type
+      + (r.motif ? " (" + r.motif + ")" : "")
+      + (r.fait ? " — fait" : (r.date < aujourdHui ? " — EN RETARD" : " — à venir"));
+    liste.appendChild(li);
+  });
+}
+
+["recherche-chats", "recherche-portees", "recherche-pieces"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", function () {
+    if (id === "recherche-chats") afficherChats();
+    if (id === "recherche-portees") afficherPortees();
+    if (id === "recherche-pieces") afficherPieces();
+  });
+});
+
+function afficherNettoyage() {
+  const liste = document.getElementById("liste-nettoyage");
+  liste.innerHTML = "";
+  const taches = donnees.tachesNettoyage.filter(function (t) { return t.pieceId === pieceAffichee; });
+  if (taches.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "Aucune tâche de nettoyage.";
+    liste.appendChild(li);
+    return;
+  }
+  const aujourdHui = new Date(); aujourdHui.setHours(0, 0, 0, 0);
+  taches.forEach(function (tache) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    let etat = "jamais fait";
+    let retard = true;
+    if (tache.derniereFois) {
+      const prochaine = new Date(tache.derniereFois);
+      prochaine.setDate(prochaine.getDate() + tache.frequenceJours);
+      retard = prochaine <= aujourdHui;
+      etat = "dernier : " + formaterDate(tache.derniereFois)
+        + ", prochain : " + formaterDate(prochaine.toISOString().slice(0, 10));
+    }
+    texte.textContent = tache.libelle + " (tous les " + tache.frequenceJours + " j) — " + etat;
+    if (retard) texte.className = "tache-retard";
+    li.appendChild(texte);
+    const boutonFait = document.createElement("button");
+    boutonFait.textContent = "Fait aujourd'hui";
+    boutonFait.addEventListener("click", function () {
+      tache.derniereFois = new Date().toISOString().slice(0, 10);
+      sauvegarderDonnees(donnees);
+      afficherNettoyage();
+    });
+    li.appendChild(boutonFait);
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      donnees.tachesNettoyage = donnees.tachesNettoyage.filter(function (t) { return t.id !== tache.id; });
+      sauvegarderDonnees(donnees);
+      afficherNettoyage();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+}
+
+document.getElementById("formulaire-nettoyage").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!pieceAffichee) return;
+  donnees.tachesNettoyage.push({
+    id: nouvelId("nettoyage"),
+    pieceId: pieceAffichee,
+    libelle: document.getElementById("champ-nettoyage-libelle").value.trim(),
+    frequenceJours: Number(document.getElementById("champ-nettoyage-frequence").value),
+    derniereFois: null
+  });
+  sauvegarderDonnees(donnees);
+  evenement.target.reset();
+  document.getElementById("champ-nettoyage-frequence").value = 1;
+  afficherNettoyage();
+});
+
+function remplirParametres() {
+  const p = donnees.parametres || {};
+  document.getElementById("champ-param-nom").value = p.nom || "";
+  document.getElementById("champ-param-contact").value = p.contact || "";
+  document.getElementById("champ-param-veterinaire").value = p.veterinaire || "";
+}
+
+document.getElementById("formulaire-parametres").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  donnees.parametres = {
+    nom: document.getElementById("champ-param-nom").value.trim(),
+    contact: document.getElementById("champ-param-contact").value.trim(),
+    veterinaire: document.getElementById("champ-param-veterinaire").value.trim()
+  };
+  sauvegarderDonnees(donnees);
+  alert("Paramètres enregistrés.");
+});
+
+document.getElementById("bouton-exporter").addEventListener("click", function () {
+  const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" });
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(blob);
+  lien.download = "sauvegarde-astres-felins-" + new Date().toISOString().slice(0, 10) + ".json";
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+});
+
+document.getElementById("champ-importer").addEventListener("change", function (evenement) {
+  const fichier = evenement.target.files[0];
+  if (!fichier) return;
+  if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) return;
+  fichier.text().then(function (texte) {
+    try {
+      const importees = JSON.parse(texte);
+      if (!importees || !Array.isArray(importees.chats)) throw new Error("format");
+      localStorage.setItem(CLE, JSON.stringify(importees));
+      location.reload();
+    } catch (e) {
+      alert("Fichier de sauvegarde illisible.");
+    }
+  });
+});
+
+function echapperHtml(texte) {
+  return String(texte == null ? "" : texte)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function exporterPdf(titre, corpsHtml) {
+  const p = donnees.parametres || {};
+  const fenetre = window.open("", "_blank");
+  fenetre.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>"
+    + echapperHtml(titre) + "</title><style>body{font-family:sans-serif;margin:40px;color:#222}"
+    + "h1{color:#e67e22}table{border-collapse:collapse;width:100%}"
+    + "td,th{border:1px solid #ccc;padding:6px;text-align:left}</style></head><body>"
+    + "<h1>" + echapperHtml(p.nom || "Astres Félins") + "</h1>"
+    + (p.contact ? "<p>" + echapperHtml(p.contact) + "</p>" : "")
+    + (p.veterinaire ? "<p>Vétérinaire : " + echapperHtml(p.veterinaire) + "</p>" : "")
+    + "<h2>" + echapperHtml(titre) + "</h2>" + corpsHtml
+    + "<p>Exporté le " + formaterDate(new Date().toISOString().slice(0, 10)) + "</p>"
+    + "</body></html>");
+  fenetre.document.close();
+  fenetre.focus();
+  fenetre.print();
+}
+
+document.getElementById("bouton-pdf-chats").addEventListener("click", function () {
+  let html = "<table><tr><th>Nom</th><th>Sexe</th><th>Naissance</th><th>Robe</th><th>Statut</th></tr>";
+  donnees.chats.forEach(function (chat) {
+    html += "<tr><td>" + echapperHtml(chat.nom) + "</td><td>" + echapperHtml(chat.sexe)
+      + "</td><td>" + echapperHtml(formaterDate(chat.dateNaissance)) + "</td><td>"
+      + echapperHtml(chat.robe) + "</td><td>" + echapperHtml(chat.statut) + "</td></tr>";
+  });
+  exporterPdf("Liste des chats", html + "</table>");
+});
+
+document.getElementById("bouton-pdf-portees").addEventListener("click", function () {
+  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+  let html = "";
+  donnees.portees.forEach(function (portee) {
+    html += "<h3>Portée de " + echapperHtml(nomChat(portee.mereId))
+      + " — née le " + echapperHtml(formaterDate(portee.dateNaissance)) + "</h3><ul>";
+    portee.chatons.forEach(function (chaton) {
+      html += "<li>" + echapperHtml(chaton.nom || "Chaton") + " — " + echapperHtml(chaton.sexe)
+        + (chaton.robe ? ", " + echapperHtml(chaton.robe) : "")
+        + " — " + echapperHtml(libelles[chaton.statut] || chaton.statut) + "</li>";
+    });
+    html += "</ul>";
+  });
+  exporterPdf("Portées et chatons", html || "<p>Aucune portée.</p>");
+});
+
+document.getElementById("bouton-pdf-pieces").addEventListener("click", function () {
+  let html = "<table><tr><th>Pièce</th><th>Usage</th><th>Cible</th><th>Dernier relevé</th></tr>";
+  donnees.pieces.forEach(function (piece) {
+    const releves = donnees.relevesTemperature
+      .filter(function (r) { return r.pieceId === piece.id; })
+      .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
+    const dernier = releves[releves.length - 1];
+    html += "<tr><td>" + echapperHtml(piece.nom) + "</td><td>" + echapperHtml(piece.usage)
+      + "</td><td>" + (piece.temperatureCible != null ? piece.temperatureCible + " °C" : "—")
+      + "</td><td>" + (dernier ? dernier.valeur + " °C le " + formaterDate(dernier.date) : "aucun")
+      + "</td></tr>";
+  });
+  exporterPdf("Pièces et températures", html + "</table>");
+});
+
 // ===== Initialisation =====
 afficherChats();
 afficherPieces();
@@ -971,6 +1184,7 @@ afficherPortees();
 remplirSelectMeres();
 afficherCalendrier();
 remplirSelectChatsRdv();
+remplirParametres();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");

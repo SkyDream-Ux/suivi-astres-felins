@@ -187,3 +187,10 @@ form button {
   font-size: 16px;
   cursor: pointer;
 }
+
+.champ-recherche { width: 100%; padding: 10px; font-size: 16px; margin: 8px 0; box-sizing: border-box; }
+.bouton-voir-soins { margin: 8px 0; }
+#liste-nettoyage li { display: flex; align-items: center; gap: 8px; }
+#liste-nettoyage li span { flex: 1; }
+.tache-retard { color: #c0392b; font-weight: bold; }
+#ecran-parametres button { margin: 4px 4px 4px 0; }

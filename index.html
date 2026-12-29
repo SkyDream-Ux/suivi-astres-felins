@@ -20,6 +20,7 @@
     <button data-ecran="ecran-portees">Portées</button>
     <button data-ecran="ecran-pieces">Pièces</button>
     <button data-ecran="ecran-calendrier">Calendrier</button>
+    <button data-ecran="ecran-parametres">Paramètres</button>
   </nav>
 
   <main>
@@ -28,6 +29,7 @@
         <h2>Chats</h2>
         <button class="bouton-ajouter" data-formulaire="formulaire-chat">+ Ajouter</button>
       </div>
+      <input type="search" id="recherche-chats" placeholder="Rechercher un chat…" class="champ-recherche">
       <p id="chats-vide">Aucun chat pour le moment.</p>
       <ul id="liste-chats"></ul>
       <form id="formulaire-chat" hidden>
@@ -69,6 +71,10 @@
             <textarea id="fiche-notes" rows="4" placeholder="Caractère, santé, particularités..."></textarea>
         </label>
         <button id="bouton-enregistrer-notes">Enregistrer les notes</button>
+        <button class="bouton-voir-soins" data-formulaire="soins-fiche-chat">Voir tous les soins</button>
+        <ul id="soins-fiche-chat" hidden></ul>
+        <button class="bouton-voir-soins" data-formulaire="soins-fiche-chaton">Voir tous les soins</button>
+        <ul id="soins-fiche-chaton" hidden></ul>
         <h3>Relevés de poids</h3>
         <canvas id="courbe-poids" width="640" height="360"></canvas>
         <p id="poids-vide">Aucun relevé pour le moment.</p>
@@ -89,7 +95,8 @@
             <h2>Portées</h2>
             <button class="bouton-ajouter" data-formulaire="formulaire-portee">+ Nouvelle portée</button>
         </div>
-        <p id="portees-vide">Aucune portée pour le moment.</p>
+        <input type="search" id="recherche-portees" placeholder="Rechercher une portée, un chaton…" class="champ-recherche">
+      <p id="portees-vide">Aucune portée pour le moment.</p>
         <div id="liste-portees"></div>
 
         <form id="formulaire-portee" hidden>
@@ -113,7 +120,8 @@
             <h2>Pièces</h2>
             <button class="bouton-ajouter" data-formulaire="formulaire-piece">+ Ajouter</button>
         </div>
-        <p id="pieces-vide">Aucune pièce pour le moment.</p>
+        <input type="search" id="recherche-pieces" placeholder="Rechercher une pièce…" class="champ-recherche">
+      <p id="pieces-vide">Aucune pièce pour le moment.</p>
         <ul id="liste-pieces"></ul>
 
         <form id="formulaire-piece" hidden>
@@ -161,6 +169,18 @@
             <input type="number" id="champ-temperature" min="-10" max="45" step="0.1" required placeholder="ex : 23.5">
             </label>
             <button type="submit">Ajouter le relevé</button>
+        </form>
+    
+        <h3>Nettoyage</h3>
+        <ul id="liste-nettoyage"></ul>
+        <form id="formulaire-nettoyage">
+        <label>Tâche
+            <input type="text" id="champ-nettoyage-libelle" required placeholder="ex : Litières">
+        </label>
+        <label>Tous les (jours)
+            <input type="number" id="champ-nettoyage-frequence" min="1" step="1" value="1" required>
+        </label>
+        <button type="submit">Ajouter la tâche</button>
         </form>
     </section>
 
@@ -215,6 +235,33 @@
         </label>
         <button type="submit">Ajouter le relevé</button>
         </form>
+    </section>
+
+    <section id="ecran-parametres" hidden>
+        <h2>Paramètres de l'élevage</h2>
+        <form id="formulaire-parametres">
+        <label>Nom de l'élevage
+            <input type="text" id="champ-param-nom" placeholder="Astres Félins">
+        </label>
+        <label>Contact
+            <input type="text" id="champ-param-contact" placeholder="Téléphone, e-mail…">
+        </label>
+        <label>Vétérinaire habituel
+            <input type="text" id="champ-param-veterinaire">
+        </label>
+        <button type="submit">Enregistrer</button>
+        </form>
+        <h3>Sauvegarde des données</h3>
+        <p>Toutes les données vivent sur cet appareil. Exporte une sauvegarde régulièrement, et réimporte-la si tu changes de téléphone.</p>
+        <button id="bouton-exporter">Exporter la sauvegarde (JSON)</button>
+        <label>Importer une sauvegarde
+            <input type="file" id="champ-importer" accept="application/json">
+        </label>
+        <h3>Exports PDF</h3>
+        <p>Chaque export ouvre une page propre, prête à imprimer ou enregistrer en PDF.</p>
+        <button id="bouton-pdf-chats">PDF : liste des chats</button>
+        <button id="bouton-pdf-portees">PDF : portées et chatons</button>
+        <button id="bouton-pdf-pieces">PDF : pièces et températures</button>
     </section>
   </main>
 
