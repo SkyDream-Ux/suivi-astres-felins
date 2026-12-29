@@ -22,5 +22,6 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [ ] Recherche et filtres
 - [ ] Sauvegarde et export des données
 
-## Refonte UX 
-- [ ] A venir
+## Refonte UX
+- [X] Menu hamburger latéral avec animation glisser
+- [X] Formulaires cachés, ouverts par un bouton à côté du titre

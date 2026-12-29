@@ -76,31 +76,6 @@ header { display: flex; align-items: center; }
   z-index: 10;
 }
 
-/* ===== Navigation par onglets (barre du bas) ===== */
-#onglets {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  background: white;
-  border-top: 1px solid #ddd;
-}
-
-#onglets button {
-  flex: 1;
-  padding: 14px 0;
-  border: none;
-  background: none;
-  font-size: 15px;
-  color: #666;
-  cursor: pointer;
-}
-
-#onglets button.actif {
-  color: #e67e22;
-  font-weight: bold;
-}
 
 /* ===== Formulaires ===== */
 form label { display: block; margin: 12px 0; }
@@ -178,3 +153,19 @@ form button {
 #liste-rendez-vous li.retard span { color: #c0392b; font-weight: bold; }
 #liste-rendez-vous li.aujourdhui span { color: #e67e22; font-weight: bold; }
 #liste-rendez-vous li.fait span { color: #999; text-decoration: line-through; }
+/* ===== En-têtes d'écran et formulaires repliables ===== */
+.entete-ecran {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bouton-ajouter {
+  background: #e67e22;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 15px;
+  cursor: pointer;
+}

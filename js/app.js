@@ -74,6 +74,16 @@ boutons.forEach(function (bouton) {
 document.getElementById("bouton-menu").addEventListener("click", ouvrirMenu);
 voile.addEventListener("click", fermerMenu);
 
+
+// ===== Formulaires repliables =====
+document.querySelectorAll(".bouton-ajouter").forEach(function (bouton) {
+  bouton.addEventListener("click", function () {
+    const formulaireCible = document.getElementById(bouton.dataset.formulaire);
+    formulaireCible.hidden = !formulaireCible.hidden;
+    if (!formulaireCible.hidden) formulaireCible.scrollIntoView();
+  });
+});
+
 // ===== Chats : liste et formulaire =====
 const formulaire = document.getElementById("formulaire-chat");
 
@@ -129,6 +139,7 @@ function commencerModification(chat) {
   document.getElementById("titre-formulaire").textContent = "Modifier " + chat.nom;
   document.getElementById("bouton-valider").textContent = "Enregistrer";
   document.getElementById("bouton-annuler").hidden = false;
+  formulaire.hidden = false;
   formulaire.scrollIntoView();
 }
 
@@ -159,6 +170,7 @@ formulaire.addEventListener("submit", function (evenement) {
 
 function reinitialiserFormulaire() {
   formulaire.reset();
+  formulaire.hidden = true;
   chatEnModification = null;
   document.getElementById("titre-formulaire").textContent = "Ajouter un chat";
   document.getElementById("bouton-valider").textContent = "Ajouter";
@@ -431,6 +443,7 @@ formulairePiece.addEventListener("submit", function (evenement) {
 
 function reinitialiserFormulairePiece() {
   formulairePiece.reset();
+  formulairePiece.hidden = true;
   pieceEnModification = null;
   document.getElementById("titre-formulaire-piece").textContent = "Ajouter une pièce";
   document.getElementById("bouton-valider-piece").textContent = "Ajouter";
@@ -446,6 +459,7 @@ function commencerModificationPiece(piece) {
   document.getElementById("titre-formulaire-piece").textContent = "Modifier " + piece.nom;
   document.getElementById("bouton-valider-piece").textContent = "Enregistrer";
   document.getElementById("bouton-annuler-piece").hidden = false;
+  formulairePiece.hidden = false;
   formulairePiece.scrollIntoView();
 }
 
@@ -608,6 +622,7 @@ formulairePortee.addEventListener("submit", function (evenement) {
 
 function reinitialiserFormulairePortee() {
   formulairePortee.reset();
+  formulairePortee.hidden = true;
   remplirSelectMeres();
   porteeEnModification = null;
   document.getElementById("titre-formulaire-portee").textContent = "Nouvelle portée";
@@ -711,6 +726,7 @@ function afficherPortees() {
       document.getElementById("titre-formulaire-portee").textContent = "Modifier la portée";
       document.getElementById("bouton-valider-portee").textContent = "Enregistrer";
       document.getElementById("bouton-annuler-portee").hidden = false;
+      formulairePortee.hidden = false;
       formulairePortee.scrollIntoView();
     });
     actions.appendChild(boutonModifier);
@@ -766,6 +782,7 @@ document.getElementById("formulaire-rendez-vous").addEventListener("submit", fun
 
   sauvegarderDonnees(donnees);
   evenement.target.reset();
+  evenement.target.hidden = true;
   remplirSelectChatsRdv();
   afficherCalendrier();
 });

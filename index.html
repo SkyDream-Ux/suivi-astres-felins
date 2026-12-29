@@ -24,10 +24,13 @@
 
   <main>
     <section id="ecran-chats">
-      <h2>Chats</h2>
+      <div class="entete-ecran">
+        <h2>Chats</h2>
+        <button class="bouton-ajouter" data-formulaire="formulaire-chat">+ Ajouter</button>
+      </div>
       <p id="chats-vide">Aucun chat pour le moment.</p>
       <ul id="liste-chats"></ul>
-      <form id="formulaire-chat">
+      <form id="formulaire-chat" hidden>
         <h3 id="titre-formulaire">Ajouter un chat</h3>
         <label>Nom
             <input type="text" id="champ-nom" required>
@@ -82,11 +85,14 @@
     </section>
 
     <section id="ecran-portees" hidden>
-        <h2>Portées</h2>
+        <div class="entete-ecran">
+            <h2>Portées</h2>
+            <button class="bouton-ajouter" data-formulaire="formulaire-portee">+ Nouvelle portée</button>
+        </div>
         <p id="portees-vide">Aucune portée pour le moment.</p>
         <div id="liste-portees"></div>
 
-        <form id="formulaire-portee">
+        <form id="formulaire-portee" hidden>
             <h3 id="titre-formulaire-portee">Nouvelle portée</h3>
             <label>Mère
             <select id="champ-portee-mere" required></select>
@@ -103,11 +109,14 @@
     </section>
 
     <section id="ecran-pieces" hidden>
-        <h2>Pièces</h2>
+        <div class="entete-ecran">
+            <h2>Pièces</h2>
+            <button class="bouton-ajouter" data-formulaire="formulaire-piece">+ Ajouter</button>
+        </div>
         <p id="pieces-vide">Aucune pièce pour le moment.</p>
         <ul id="liste-pieces"></ul>
 
-        <form id="formulaire-piece">
+        <form id="formulaire-piece" hidden>
             <h3 id="titre-formulaire-piece">Ajouter une pièce</h3>
             <label>Nom
             <input type="text" id="champ-piece-nom" required placeholder="ex : Nurserie">
@@ -156,11 +165,14 @@
     </section>
 
     <section id="ecran-calendrier" hidden>
-        <h2>Calendrier</h2>
+        <div class="entete-ecran">
+            <h2>Calendrier</h2>
+            <button class="bouton-ajouter" data-formulaire="formulaire-rendez-vous">+ Planifier</button>
+        </div>
         <p id="calendrier-vide">Aucun rendez-vous ni soin planifié.</p>
         <ul id="liste-rendez-vous"></ul>
 
-        <form id="formulaire-rendez-vous">
+        <form id="formulaire-rendez-vous" hidden>
             <h3>Planifier</h3>
             <label>Chat concerné
             <select id="champ-rdv-chat"></select>
@@ -186,12 +198,6 @@
     </section>
   </main>
 
-  <nav id="onglets">
-    <button data-ecran="ecran-chats" class="actif">Chats</button>
-    <button data-ecran="ecran-portees">Portées</button>
-    <button data-ecran="ecran-pieces">Pièces</button>
-    <button data-ecran="ecran-calendrier">Calendrier</button>
-  </nav>
 
   <script src="js/donnees.js"></script>
   <script src="js/app.js"></script>
