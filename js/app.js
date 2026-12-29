@@ -607,6 +607,7 @@ formulairePortee.addEventListener("submit", function (evenement) {
   evenement.preventDefault();
 
   const valeurs = {
+    numero: document.getElementById("champ-portee-numero").value.trim(),
     mereId: document.getElementById("champ-portee-mere").value,
     pereNom: document.getElementById("champ-portee-pere").value.trim(),
     dateNaissance: document.getElementById("champ-portee-naissance").value
@@ -635,8 +636,8 @@ function reinitialiserFormulairePortee() {
   formulairePortee.hidden = true;
   remplirSelectMeres();
   porteeEnModification = null;
-  document.getElementById("titre-formulaire-portee").textContent = "Nouvelle portée";
-  document.getElementById("bouton-valider-portee").textContent = "Créer la portée";
+  document.getElementById("titre-formulaire-portee").textContent = "Déclarer une portée";
+  document.getElementById("bouton-valider-portee").textContent = "Déclarer la portée";
   document.getElementById("bouton-annuler-portee").hidden = true;
 }
 
@@ -652,7 +653,7 @@ function afficherPortees() {
 
   porteesTriees.filter(function (portee) {
     if (!recherchePortees) return true;
-    const texte = nomChat(portee.mereId) + " " + (portee.pereNom || "") + " "
+    const texte = (portee.numero || "") + " " + nomChat(portee.mereId) + " " + (portee.pereNom || "") + " "
       + portee.chatons.map(function (c) { return c.nom || ""; }).join(" ");
     return texte.toLowerCase().includes(recherchePortees);
   }).forEach(function (portee) {
@@ -660,7 +661,8 @@ function afficherPortees() {
     carte.className = "carte-portee";
 
     const titre = document.createElement("h3");
-    titre.textContent = "Portée de " + nomChat(portee.mereId)
+    titre.textContent = (portee.numero ? "Portée " + portee.numero + " — " : "Portée de ")
+      + nomChat(portee.mereId)
       + " — née le " + formaterDate(portee.dateNaissance)
       + " (" + calculerAge(portee.dateNaissance) + ")";
     carte.appendChild(titre);
@@ -723,7 +725,16 @@ function afficherPortees() {
     carte.appendChild(listeChatons);
 
     // Mini-formulaire d'ajout de chaton, propre à cette portée
+    const boutonAjouterChaton = document.createElement("button");
+    boutonAjouterChaton.className = "bouton-ajouter-chaton";
+    boutonAjouterChaton.textContent = "+ Ajouter un chaton";
+    carte.appendChild(boutonAjouterChaton);
     const formChaton = document.createElement("form");
+    formChaton.hidden = true;
+    boutonAjouterChaton.addEventListener("click", function () {
+      formChaton.hidden = !formChaton.hidden;
+      if (!formChaton.hidden) formChaton.querySelector(".chaton-nom").focus();
+    });
     formChaton.innerHTML =
       '<input type="text" placeholder="Nom (optionnel)" class="chaton-nom"> ' +
       '<select class="chaton-sexe"><option value="femelle">Femelle</option><option value="male">Mâle</option></select> ' +
@@ -749,6 +760,7 @@ function afficherPortees() {
     boutonModifier.addEventListener("click", function () {
       porteeEnModification = portee.id;
       remplirSelectMeres();
+      document.getElementById("champ-portee-numero").value = portee.numero || "";
       document.getElementById("champ-portee-mere").value = portee.mereId;
       document.getElementById("champ-portee-pere").value = portee.pereNom || "";
       document.getElementById("champ-portee-naissance").value = portee.dateNaissance;

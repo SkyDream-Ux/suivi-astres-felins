@@ -194,3 +194,5 @@ form button {
 #liste-nettoyage li span { flex: 1; }
 .tache-retard { color: #c0392b; font-weight: bold; }
 #ecran-parametres button { margin: 4px 4px 4px 0; }
+
+.bouton-ajouter-chaton { margin: 8px 0; }

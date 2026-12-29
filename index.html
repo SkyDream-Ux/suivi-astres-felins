@@ -92,14 +92,17 @@
     <section id="ecran-portees" hidden>
         <div class="entete-ecran">
             <h2>Portées</h2>
-            <button class="bouton-ajouter" data-formulaire="formulaire-portee">+ Nouvelle portée</button>
+            <button class="bouton-ajouter" data-formulaire="formulaire-portee">+ Déclarer une portée</button>
         </div>
         <input type="search" id="recherche-portees" placeholder="Rechercher une portée, un chaton…" class="champ-recherche">
       <p id="portees-vide">Aucune portée pour le moment.</p>
         <div id="liste-portees"></div>
 
         <form id="formulaire-portee" hidden>
-            <h3 id="titre-formulaire-portee">Nouvelle portée</h3>
+            <h3 id="titre-formulaire-portee">Déclarer une portée</h3>
+            <label>Numéro de portée
+            <input type="text" id="champ-portee-numero" placeholder="ex : 2027-01">
+            </label>
             <label>Mère
             <select id="champ-portee-mere" required></select>
             </label>
@@ -109,7 +112,7 @@
             <label>Date de naissance
             <input type="date" id="champ-portee-naissance" required>
             </label>
-            <button type="submit" id="bouton-valider-portee">Créer la portée</button>
+            <button type="submit" id="bouton-valider-portee">Déclarer la portée</button>
             <button type="button" id="bouton-annuler-portee" hidden>Annuler la modification</button>
         </form>
     </section>
