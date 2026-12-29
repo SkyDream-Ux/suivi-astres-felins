@@ -117,7 +117,9 @@ function afficherChats() {
     li.appendChild(boutonModifier);
 
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       if (confirm("Supprimer " + chat.nom + " ?")) {
         donnees.chats = donnees.chats.filter(function (c) { return c.id !== chat.id; });
@@ -250,7 +252,9 @@ function afficherReleves() {
     li.appendChild(texte);
 
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
       sauvegarderDonnees(donnees);
@@ -409,7 +413,9 @@ function afficherPieces() {
     li.appendChild(boutonModifier);
 
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       if (confirm("Supprimer la pièce " + piece.nom + " ?")) {
         donnees.pieces = donnees.pieces.filter(function (p) { return p.id !== piece.id; });
@@ -555,7 +561,9 @@ function afficherTemperatures() {
     li.appendChild(texte);
 
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.id !== releve.id; });
       sauvegarderDonnees(donnees);
@@ -710,7 +718,9 @@ function afficherPortees() {
       li.appendChild(boutonStatut);
 
       const boutonSupprimer = document.createElement("button");
-      boutonSupprimer.textContent = "Supprimer";
+      boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
       boutonSupprimer.addEventListener("click", function () {
         if (confirm("Retirer ce chaton de la portée ?")) {
           portee.chatons.splice(index, 1);
@@ -883,7 +893,9 @@ function afficherCalendrier() {
     li.appendChild(boutonFait);
 
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       if (confirm("Supprimer ce rendez-vous ?")) {
         donnees.rendezVous = donnees.rendezVous.filter(function (r) { return r.id !== rdv.id; });
@@ -974,7 +986,9 @@ function afficherRelevesChaton() {
     texte.textContent = formaterDate(releve.date) + " — " + releve.grammes + " g";
     li.appendChild(texte);
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
       sauvegarderDonnees(donnees);
@@ -1079,7 +1093,9 @@ function afficherNettoyage() {
     });
     li.appendChild(boutonFait);
     const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       donnees.tachesNettoyage = donnees.tachesNettoyage.filter(function (t) { return t.id !== tache.id; });
       sauvegarderDonnees(donnees);
