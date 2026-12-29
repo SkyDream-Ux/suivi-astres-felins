@@ -255,3 +255,15 @@ form button[type="submit"] {
 .carte-portee.ouverte .corps-portee { max-height: 2000px; }
 * { -webkit-tap-highlight-color: transparent; }
 button:focus { outline: none; }
+
+/* ===== Tableau de bord (session 26) ===== */
+.bloc-bord {
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.bloc-bord h3 { margin: 0 0 8px; color: #d35400; }
+.bloc-bord p { margin: 6px 0; }
+.alerte-rouge { color: #c0392b; font-weight: bold; }
+.alerte-orange { color: #e67e22; font-weight: bold; }

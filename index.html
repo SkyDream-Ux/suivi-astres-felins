@@ -16,7 +16,8 @@
   <div id="voile" hidden></div>
 
   <nav id="menu-lateral">
-    <button data-ecran="ecran-chats" class="actif">Chats</button>
+    <button data-ecran="ecran-accueil" class="actif">Accueil</button>
+    <button data-ecran="ecran-chats">Chats</button>
     <button data-ecran="ecran-portees">Portées</button>
     <button data-ecran="ecran-pieces">Pièces</button>
     <button data-ecran="ecran-calendrier">Calendrier</button>
@@ -24,7 +25,12 @@
   </nav>
 
   <main>
-    <section id="ecran-chats">
+    <section id="ecran-accueil">
+      <h2>Tableau de bord</h2>
+      <div id="tableau-bord"></div>
+    </section>
+
+    <section id="ecran-chats" hidden>
       <div class="entete-ecran">
         <h2>Chats</h2>
         <button class="bouton-ajouter" data-formulaire="formulaire-chat">+ Ajouter</button>

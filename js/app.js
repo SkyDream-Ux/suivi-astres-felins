@@ -80,6 +80,7 @@ boutons.forEach(function (bouton) {
     boutons.forEach(function (b) {
       b.classList.toggle("actif", b === bouton);
     });
+    if (bouton.dataset.ecran === "ecran-accueil") afficherTableauBord();
     fermerMenu();
   });
 });
@@ -1412,6 +1413,119 @@ document.getElementById("bouton-puce-chaton").addEventListener("click", function
   ouvrirFicheChaton(porteeAffichee, chatonAffiche);
 });
 
+
+// ===== Session 26 : tableau de bord =====
+function afficherTableauBord() {
+  const zone = document.getElementById("tableau-bord");
+  zone.innerHTML = "";
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+
+  function bloc(titre, classe) {
+    const section = document.createElement("div");
+    section.className = "bloc-bord " + (classe || "");
+    const h = document.createElement("h3");
+    h.textContent = titre;
+    section.appendChild(h);
+    zone.appendChild(section);
+    return section;
+  }
+  function ligne(section, texte, classe) {
+    const p = document.createElement("p");
+    p.textContent = texte;
+    if (classe) p.className = classe;
+    section.appendChild(p);
+    return p;
+  }
+
+  // Alertes
+  const alertes = bloc("Alertes", "bloc-alertes");
+  let nbAlertes = 0;
+  donnees.rendezVous
+    .filter(function (r) { return !r.fait && r.date < aujourdHui; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+    .forEach(function (r) {
+      ligne(alertes, "Soin en retard : " + r.type + " — "
+        + (r.chatId ? nomChat(r.chatId) : "tous les chats")
+        + ", prévu le " + formaterDate(r.date), "alerte-rouge");
+      nbAlertes++;
+    });
+  donnees.tachesNettoyage.forEach(function (t) {
+    const piece = donnees.pieces.find(function (p) { return p.id === t.pieceId; });
+    let due = !t.derniereFois;
+    if (t.derniereFois) {
+      const prochaine = new Date(t.derniereFois + "T00:00:00");
+      prochaine.setDate(prochaine.getDate() + t.frequenceJours);
+      due = prochaine.toISOString().slice(0, 10) < aujourdHui;
+    }
+    if (due) {
+      ligne(alertes, "Nettoyage en retard : " + t.libelle
+        + (piece ? " (" + piece.nom + ")" : ""), "alerte-rouge");
+      nbAlertes++;
+    }
+  });
+  donnees.pieces.forEach(function (piece) {
+    if (piece.temperatureCible == null) return;
+    const releves = donnees.relevesTemperature
+      .filter(function (r) { return r.pieceId === piece.id; })
+      .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
+    const dernier = releves[releves.length - 1];
+    if (dernier && Math.abs(dernier.valeur - piece.temperatureCible) >= 2) {
+      ligne(alertes, "Température : " + piece.nom + " à " + dernier.valeur
+        + " °C pour une cible de " + piece.temperatureCible + " °C", "alerte-orange");
+      nbAlertes++;
+    }
+  });
+  if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
+
+  // Aujourd'hui
+  const jour = bloc("Aujourd'hui");
+  let nbJour = 0;
+  donnees.rendezVous
+    .filter(function (r) { return !r.fait && r.date === aujourdHui; })
+    .forEach(function (r) {
+      ligne(jour, "Soin : " + r.type + " — "
+        + (r.chatId ? nomChat(r.chatId) : "tous les chats"));
+      nbJour++;
+    });
+  donnees.tachesNettoyage.forEach(function (t) {
+    if (!t.derniereFois) return;
+    const prochaine = new Date(t.derniereFois + "T00:00:00");
+    prochaine.setDate(prochaine.getDate() + t.frequenceJours);
+    if (prochaine.toISOString().slice(0, 10) === aujourdHui) {
+      const piece = donnees.pieces.find(function (p) { return p.id === t.pieceId; });
+      ligne(jour, "Nettoyage : " + t.libelle + (piece ? " (" + piece.nom + ")" : ""));
+      nbJour++;
+    }
+  });
+  if (nbJour === 0) ligne(jour, "Rien de prévu aujourd'hui.");
+
+  // Chiffres clés
+  const chiffres = bloc("L'élevage en chiffres");
+  const reproductrices = donnees.chats.filter(function (c) { return c.statut === "reproductrice"; }).length;
+  const reproducteurs = donnees.chats.filter(function (c) { return c.statut === "reproducteur"; }).length;
+  ligne(chiffres, donnees.chats.length + " chats (" + reproductrices
+    + " reproductrices, " + reproducteurs + " reproducteurs)");
+  let libres = 0, reserves = 0, gardes = 0;
+  donnees.portees.forEach(function (portee) {
+    portee.chatons.forEach(function (chaton) {
+      if (chaton.promu) return;
+      if (chaton.statut === "libre") libres++;
+      else if (chaton.statut === "reserve") reserves++;
+      else if (chaton.statut === "garde") gardes++;
+    });
+  });
+  ligne(chiffres, donnees.portees.length + " portées, "
+    + (libres + reserves + gardes) + " chatons ("
+    + libres + " libres, " + reserves + " réservés, " + gardes + " gardés)");
+  const prochainRdv = donnees.rendezVous
+    .filter(function (r) { return !r.fait && r.date >= aujourdHui; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
+  ligne(chiffres, prochainRdv
+    ? "Prochain soin : " + prochainRdv.type + " le " + formaterDate(prochainRdv.date)
+      + " — " + (prochainRdv.chatId ? nomChat(prochainRdv.chatId) : "tous les chats")
+    : "Aucun soin planifié.");
+}
+
 // ===== Initialisation =====
 afficherChats();
 afficherPieces();
@@ -1420,6 +1534,7 @@ remplirSelectMeres();
 afficherCalendrier();
 remplirSelectChatsRdv();
 remplirParametres();
+afficherTableauBord();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
