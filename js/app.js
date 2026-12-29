@@ -665,6 +665,8 @@ function reinitialiserFormulairePortee() {
   document.getElementById("bouton-annuler-portee").hidden = true;
 }
 
+const porteesOuvertes = new Set();
+
 function afficherPortees() {
   const conteneur = document.getElementById("liste-portees");
   const recherchePortees = (document.getElementById("recherche-portees").value || "").toLowerCase();
@@ -689,13 +691,17 @@ function afficherPortees() {
     titre.textContent = (portee.numero ? "Portée " + portee.numero + " — " : "Portée de ")
       + nomChat(portee.mereId)
       + " — née le " + formaterDate(portee.dateNaissance)
-      + " (" + calculerAge(portee.dateNaissance) + ") ▸";
+      + " (" + calculerAge(portee.dateNaissance) + ") "
+      + (porteesOuvertes.has(portee.id) ? "▾" : "▸");
+    if (porteesOuvertes.has(portee.id)) carte.classList.add("ouverte");
     carte.appendChild(titre);
     const corps = document.createElement("div");
     corps.className = "corps-portee";
     carte.appendChild(corps);
     titre.addEventListener("click", function () {
       const ouvert = carte.classList.toggle("ouverte");
+      if (ouvert) porteesOuvertes.add(portee.id);
+      else porteesOuvertes.delete(portee.id);
       titre.textContent = titre.textContent.replace(ouvert ? "▸" : "▾", ouvert ? "▾" : "▸");
     });
 
