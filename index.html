@@ -196,6 +196,26 @@
             <button type="submit">Planifier</button>
         </form>
     </section>
+
+    <section id="ecran-fiche-chaton" hidden>
+        <button id="bouton-retour-portees">← Retour aux portées</button>
+        <h2 id="fiche-chaton-nom"></h2>
+        <dl id="fiche-chaton-details"></dl>
+        <p id="fiche-chaton-prochain-rdv"></p>
+        <h3>Relevés de poids</h3>
+        <canvas id="courbe-poids-chaton" width="640" height="360"></canvas>
+        <p id="poids-chaton-vide">Aucun relevé pour le moment.</p>
+        <ul id="liste-releves-chaton"></ul>
+        <form id="formulaire-poids-chaton">
+        <label>Date
+            <input type="date" id="champ-date-poids-chaton" required>
+        </label>
+        <label>Poids en grammes
+            <input type="number" id="champ-poids-chaton" min="1" step="1" required placeholder="ex : 120">
+        </label>
+        <button type="submit">Ajouter le relevé</button>
+        </form>
+    </section>
   </main>
 
 

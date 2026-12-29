@@ -665,7 +665,11 @@ function afficherPortees() {
       const li = document.createElement("li");
       const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
       li.className = "statut-" + chaton.statut;
-      const texte = document.createElement("span");
+      const texte = document.createElement("button");
+      texte.className = "nom-chaton";
+      texte.addEventListener("click", function () {
+        ouvrirFicheChaton(portee.id, chaton.id);
+      });
       texte.textContent = (chaton.nom || "Chaton " + (index + 1))
         + " — " + (chaton.sexe === "femelle" ? "femelle" : "mâle")
         + (chaton.robe ? ", " + chaton.robe : "") + " — ";
@@ -711,6 +715,7 @@ function afficherPortees() {
     formChaton.addEventListener("submit", function (evenement) {
       evenement.preventDefault();
       portee.chatons.push({
+        id: nouvelId("chaton"),
         nom: formChaton.querySelector(".chaton-nom").value.trim(),
         sexe: formChaton.querySelector(".chaton-sexe").value,
         robe: formChaton.querySelector(".chaton-robe").value.trim(),
@@ -848,6 +853,116 @@ function afficherCalendrier() {
 
 
 document.getElementById("bouton-annuler-portee").addEventListener("click", reinitialiserFormulairePortee);
+
+
+// ===== Fiche chaton : détails, poids, prochain soin =====
+let porteeAffichee = null;
+let chatonAffiche = null;
+
+function trouverChaton() {
+  const portee = donnees.portees.find(function (p) { return p.id === porteeAffichee; });
+  if (!portee) return null;
+  return portee.chatons.find(function (c) { return c.id === chatonAffiche; }) || null;
+}
+
+function ouvrirFicheChaton(porteeId, chatonId) {
+  porteeAffichee = porteeId;
+  chatonAffiche = chatonId;
+  const portee = donnees.portees.find(function (p) { return p.id === porteeId; });
+  const chaton = trouverChaton();
+  if (!portee || !chaton) return;
+
+  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+  document.getElementById("fiche-chaton-nom").textContent = chaton.nom || "Chaton";
+  const details = document.getElementById("fiche-chaton-details");
+  details.innerHTML = "";
+  const lignes = [
+    ["Mère", nomChat(portee.mereId)],
+    ["Naissance", formaterDate(portee.dateNaissance)],
+    ["Âge", calculerAge(portee.dateNaissance) || "inconnu"],
+    ["Sexe", chaton.sexe === "femelle" ? "Femelle" : "Mâle"],
+    ["Robe", chaton.robe || "non renseignée"],
+    ["Statut", libelles[chaton.statut] || chaton.statut]
+  ];
+  lignes.forEach(function (ligne) {
+    const dt = document.createElement("dt");
+    dt.textContent = ligne[0];
+    const dd = document.createElement("dd");
+    dd.textContent = ligne[1];
+    details.appendChild(dt);
+    details.appendChild(dd);
+  });
+
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  const prochains = donnees.rendezVous
+    .filter(function (r) { return !r.fait && (r.chatId === chaton.id || r.chatId === null); })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  const prochain = prochains[0];
+  document.getElementById("fiche-chaton-prochain-rdv").textContent = prochain
+    ? "Prochain soin : " + prochain.type + " le " + formaterDate(prochain.date)
+      + (prochain.date < aujourdHui ? " (en retard)" : "")
+    : "Aucun soin planifié.";
+
+  document.getElementById("champ-date-poids-chaton").value = aujourdHui;
+  afficherRelevesChaton();
+
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-fiche-chaton";
+  });
+}
+
+function afficherRelevesChaton() {
+  const releves = donnees.relevesPoids
+    .filter(function (r) { return r.chatId === chatonAffiche; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  const liste = document.getElementById("liste-releves-chaton");
+  liste.innerHTML = "";
+  document.getElementById("poids-chaton-vide").hidden = releves.length > 0;
+  document.getElementById("courbe-poids-chaton").hidden = releves.length < 2;
+
+  releves.slice().reverse().forEach(function (releve) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(releve.date) + " — " + releve.grammes + " g";
+    li.appendChild(texte);
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
+      sauvegarderDonnees(donnees);
+      afficherRelevesChaton();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+
+  const points = releves.map(function (r) {
+    return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
+  });
+  dessinerCourbe(document.getElementById("courbe-poids-chaton"), points, "g", null);
+}
+
+document.getElementById("bouton-retour-portees").addEventListener("click", function () {
+  porteeAffichee = null;
+  chatonAffiche = null;
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-portees";
+  });
+});
+
+document.getElementById("formulaire-poids-chaton").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!chatonAffiche) return;
+  donnees.relevesPoids.push({
+    id: nouvelId("poids"),
+    chatId: chatonAffiche,
+    date: document.getElementById("champ-date-poids-chaton").value,
+    grammes: Number(document.getElementById("champ-poids-chaton").value)
+  });
+  sauvegarderDonnees(donnees);
+  document.getElementById("champ-poids-chaton").value = "";
+  afficherRelevesChaton();
+});
 
 // ===== Initialisation =====
 afficherChats();

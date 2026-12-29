@@ -114,22 +114,22 @@ form button {
 }
 
 /* ===== Fiches : détails et notes ===== */
-#fiche-details, #fiche-piece-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
-#fiche-details dt, #fiche-piece-details dt { font-weight: bold; color: #666; }
-#fiche-details dd, #fiche-piece-details dd { margin: 0; }
+#fiche-details, #fiche-piece-details, #fiche-chaton-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+#fiche-details dt, #fiche-piece-details dt, #fiche-chaton-details dt { font-weight: bold; color: #666; }
+#fiche-details dd, #fiche-piece-details dd, #fiche-chaton-details dd { margin: 0; }
 #fiche-notes { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 10px; }
 
 /* ===== Courbes et historiques de relevés ===== */
-#courbe-poids, #courbe-temperature {
+#courbe-poids, #courbe-temperature, #courbe-poids-chaton {
   width: 100%; height: auto;
   background: #fffaf5; border: 1px solid #eee; border-radius: 8px;
 }
-#liste-releves, #liste-temperatures { list-style: none; padding: 0; }
-#liste-releves li, #liste-temperatures li {
+#liste-releves, #liste-temperatures, #liste-releves-chaton { list-style: none; padding: 0; }
+#liste-releves li, #liste-temperatures li, #liste-releves-chaton li {
   display: flex; align-items: center; gap: 8px;
   padding: 6px 0; border-bottom: 1px solid #f3f3f3;
 }
-#liste-releves li span, #liste-temperatures li span { flex: 1; }
+#liste-releves li span, #liste-temperatures li span, #liste-releves-chaton li span { flex: 1; }
 
 /* ===== Portées ===== */
 .carte-portee {
@@ -175,5 +175,15 @@ form button {
   border-radius: 20px;
   padding: 8px 16px;
   font-size: 15px;
+  cursor: pointer;
+}
+
+.carte-portee .nom-chaton {
+  flex: 1;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 6px 0;
+  font-size: 16px;
   cursor: pointer;
 }

@@ -30,6 +30,7 @@ function chargerDonnees() {
   // Migration : reserve (vrai/faux) devient statut (libre/reserve/garde)
   donnees.portees.forEach(function (portee) {
     portee.chatons.forEach(function (chaton) {
+      if (!chaton.id) chaton.id = "chaton-" + Date.now() + "-" + Math.floor(Math.random() * 100000);
       if (!chaton.statut) {
         chaton.statut = chaton.reserve ? "reserve" : "libre";
         delete chaton.reserve;
