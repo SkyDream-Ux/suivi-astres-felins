@@ -25,8 +25,16 @@ function formaterDate(iso) {
 
 function calculerAge(iso) {
   if (!iso) return "";
-  const naissance = new Date(iso);
+  const naissance = new Date(iso + "T00:00:00");
   const aujourdHui = new Date();
+  aujourdHui.setHours(0, 0, 0, 0);
+  const jours = Math.floor((aujourdHui - naissance) / 86400000);
+  if (jours < 0) return "à naître";
+  if (jours < 7) return jours + " j";
+  if (jours < 60) {
+    const semaines = Math.floor(jours / 7);
+    return semaines + " s, " + jours + " j";
+  }
   let mois = (aujourdHui.getFullYear() - naissance.getFullYear()) * 12
            + (aujourdHui.getMonth() - naissance.getMonth());
   if (aujourdHui.getDate() < naissance.getDate()) mois--;
@@ -142,6 +150,7 @@ function commencerModification(chat) {
   document.getElementById("champ-sexe").value = chat.sexe;
   document.getElementById("champ-naissance").value = chat.dateNaissance || "";
   document.getElementById("champ-robe").value = chat.robe || "";
+  document.getElementById("champ-puce").value = chat.puce || "";
   document.getElementById("champ-statut").value = chat.statut;
   document.getElementById("titre-formulaire").textContent = "Modifier " + chat.nom;
   document.getElementById("bouton-valider").textContent = "Enregistrer";
@@ -158,6 +167,7 @@ formulaire.addEventListener("submit", function (evenement) {
     sexe: document.getElementById("champ-sexe").value,
     dateNaissance: document.getElementById("champ-naissance").value,
     robe: document.getElementById("champ-robe").value.trim(),
+    puce: document.getElementById("champ-puce").value.trim(),
     statut: document.getElementById("champ-statut").value
   };
 
@@ -203,8 +213,13 @@ function ouvrirFiche(id) {
     ["Statut", chat.statut],
     ["Robe", chat.robe || "non renseignée"],
     ["Naissance", formaterDate(chat.dateNaissance)],
-    ["Âge", calculerAge(chat.dateNaissance) || "inconnu"]
+    ["Âge", calculerAge(chat.dateNaissance) || "inconnu"],
+    ["Puce", chat.puce || "non renseignée"]
   ];
+  if (chat.mereNom || chat.pereNom) {
+    lignes.push(["Mère", chat.mereNom || "inconnue"]);
+    lignes.push(["Père", chat.pereNom || "inconnu"]);
+  }
   lignes.forEach(function (ligne) {
     const dt = document.createElement("dt");
     dt.textContent = ligne[0];
@@ -943,7 +958,8 @@ function ouvrirFicheChaton(porteeId, chatonId) {
     ["Âge", calculerAge(portee.dateNaissance) || "inconnu"],
     ["Sexe", chaton.sexe === "femelle" ? "Femelle" : "Mâle"],
     ["Robe", chaton.robe || "non renseignée"],
-    ["Statut", libelles[chaton.statut] || chaton.statut]
+    ["Statut", libelles[chaton.statut] || chaton.statut],
+    ["Puce", chaton.puce || "non renseignée"]
   ];
   lignes.forEach(function (ligne) {
     const dt = document.createElement("dt");
@@ -1362,6 +1378,9 @@ document.getElementById("bouton-promouvoir-chaton").addEventListener("click", fu
     dateNaissance: portee.dateNaissance,
     robe: chaton.robe || "",
     statut: statut,
+    puce: chaton.puce || "",
+    mereNom: nomChat(portee.mereId),
+    pereNom: portee.pereNom || "",
     notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
       + " de " + nomChat(portee.mereId) + "."
   });
@@ -1372,6 +1391,17 @@ document.getElementById("bouton-promouvoir-chaton").addEventListener("click", fu
   remplirSelectMeres();
   remplirSelectChatsRdv();
   alert((chaton.nom || "Le chaton") + " est maintenant dans la liste des chats, en " + statut + ".");
+});
+
+
+document.getElementById("bouton-puce-chaton").addEventListener("click", function () {
+  const chaton = trouverChaton();
+  if (!chaton) return;
+  const valeur = prompt("Numéro de puce de " + (chaton.nom || "ce chaton") + " :", chaton.puce || "");
+  if (valeur === null) return;
+  chaton.puce = valeur.trim();
+  sauvegarderDonnees(donnees);
+  ouvrirFicheChaton(porteeAffichee, chatonAffiche);
 });
 
 // ===== Initialisation =====
