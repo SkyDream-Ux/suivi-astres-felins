@@ -1201,6 +1201,101 @@ document.getElementById("bouton-pdf-pieces").addEventListener("click", function 
   exporterPdf("Pièces et températures", html + "</table>");
 });
 
+
+// ===== Session 20 : export PDF par fiche, courbe comprise =====
+function imageCourbe(idCanvas) {
+  const canvas = document.getElementById(idCanvas);
+  if (!canvas || canvas.hidden) return "";
+  return "<p><img src='" + canvas.toDataURL("image/png")
+    + "' style='max-width:100%' alt='Courbe'></p>";
+}
+
+function lignesDetails(idDl) {
+  let html = "<table>";
+  const enfants = document.getElementById(idDl).children;
+  for (let i = 0; i < enfants.length; i += 2) {
+    html += "<tr><th>" + echapperHtml(enfants[i].textContent) + "</th><td>"
+      + echapperHtml(enfants[i + 1] ? enfants[i + 1].textContent : "") + "</td></tr>";
+  }
+  return html + "</table>";
+}
+
+function listeSoinsHtml(idAnimal) {
+  const soins = donnees.rendezVous
+    .filter(function (r) { return r.chatId === idAnimal || r.chatId === null; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (soins.length === 0) return "<p>Aucun soin enregistré.</p>";
+  let html = "<ul>";
+  soins.forEach(function (r) {
+    html += "<li>" + formaterDate(r.date) + " — " + echapperHtml(r.type)
+      + (r.motif ? " (" + echapperHtml(r.motif) + ")" : "")
+      + (r.fait ? " — fait" : " — à venir") + "</li>";
+  });
+  return html + "</ul>";
+}
+
+function relevesPoidsHtml(idAnimal) {
+  const releves = donnees.relevesPoids
+    .filter(function (r) { return r.chatId === idAnimal; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (releves.length === 0) return "<p>Aucun relevé de poids.</p>";
+  let html = "<table><tr><th>Date</th><th>Poids</th></tr>";
+  releves.forEach(function (r) {
+    html += "<tr><td>" + formaterDate(r.date) + "</td><td>" + r.grammes + " g</td></tr>";
+  });
+  return html + "</table>";
+}
+
+document.getElementById("bouton-pdf-fiche-chat").addEventListener("click", function () {
+  const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
+  if (!chat) return;
+  exporterPdf("Fiche de " + chat.nom,
+    lignesDetails("fiche-details")
+    + (chat.notes ? "<h3>Notes</h3><p>" + echapperHtml(chat.notes) + "</p>" : "")
+    + "<h3>Soins</h3>" + listeSoinsHtml(chat.id)
+    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids") + relevesPoidsHtml(chat.id));
+});
+
+document.getElementById("bouton-pdf-fiche-chaton").addEventListener("click", function () {
+  const chaton = trouverChaton();
+  if (!chaton) return;
+  exporterPdf("Fiche de " + (chaton.nom || "Chaton"),
+    lignesDetails("fiche-chaton-details")
+    + "<h3>Soins</h3>" + listeSoinsHtml(chaton.id)
+    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids-chaton") + relevesPoidsHtml(chaton.id));
+});
+
+document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", function () {
+  const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
+  if (!piece) return;
+  const releves = donnees.relevesTemperature
+    .filter(function (r) { return r.pieceId === piece.id; })
+    .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
+  let htmlTemp = "<p>Aucun relevé de température.</p>";
+  if (releves.length > 0) {
+    htmlTemp = "<table><tr><th>Date</th><th>Heure</th><th>Température</th></tr>";
+    releves.forEach(function (r) {
+      htmlTemp += "<tr><td>" + formaterDate(r.date) + "</td><td>" + echapperHtml(r.heure)
+        + "</td><td>" + r.valeur + " °C</td></tr>";
+    });
+    htmlTemp += "</table>";
+  }
+  const taches = donnees.tachesNettoyage.filter(function (t) { return t.pieceId === piece.id; });
+  let htmlNettoyage = "<p>Aucune tâche de nettoyage.</p>";
+  if (taches.length > 0) {
+    htmlNettoyage = "<ul>";
+    taches.forEach(function (t) {
+      htmlNettoyage += "<li>" + echapperHtml(t.libelle) + " (tous les " + t.frequenceJours + " j)"
+        + (t.derniereFois ? " — dernier : " + formaterDate(t.derniereFois) : " — jamais fait") + "</li>";
+    });
+    htmlNettoyage += "</ul>";
+  }
+  exporterPdf("Fiche de la pièce " + piece.nom,
+    lignesDetails("fiche-piece-details")
+    + "<h3>Températures</h3>" + imageCourbe("courbe-temperature") + htmlTemp
+    + "<h3>Nettoyage</h3>" + htmlNettoyage);
+});
+
 // ===== Initialisation =====
 afficherChats();
 afficherPieces();
