@@ -38,7 +38,12 @@ function calculerAge(iso) {
 
 function nomChat(id) {
   const chat = donnees.chats.find(function (c) { return c.id === id; });
-  return chat ? chat.nom : "chat supprimé";
+  if (chat) return chat.nom;
+  for (const portee of donnees.portees) {
+    const chaton = portee.chatons.find(function (c) { return c.id === id; });
+    if (chaton) return (chaton.nom || "Chaton") + " (portée de " + nomChat(portee.mereId) + ")";
+  }
+  return "chat supprimé";
 }
 
 // ===== Navigation par onglets =====
@@ -698,6 +703,7 @@ function afficherPortees() {
         chaton.statut = ordre[suivant];
         sauvegarderDonnees(donnees);
         afficherPortees();
+        remplirSelectChatsRdv();
       });
       li.appendChild(boutonStatut);
 
@@ -782,12 +788,30 @@ function remplirSelectChatsRdv() {
   optionTous.textContent = "Tous les chats";
   select.appendChild(optionTous);
 
+  const groupeChats = document.createElement("optgroup");
+  groupeChats.label = "Chats";
   donnees.chats.forEach(function (chat) {
     const option = document.createElement("option");
     option.value = chat.id;
     option.textContent = chat.nom;
-    select.appendChild(option);
+    groupeChats.appendChild(option);
   });
+  select.appendChild(groupeChats);
+
+  // Chatons encore à l'élevage : libres ou gardés, pas les réservés
+  const groupeChatons = document.createElement("optgroup");
+  groupeChatons.label = "Chatons";
+  donnees.portees.forEach(function (portee) {
+    portee.chatons
+      .filter(function (chaton) { return chaton.statut !== "reserve"; })
+      .forEach(function (chaton) {
+        const option = document.createElement("option");
+        option.value = chaton.id;
+        option.textContent = (chaton.nom || "Chaton") + " (portée de " + nomChat(portee.mereId) + ")";
+        groupeChatons.appendChild(option);
+      });
+  });
+  if (groupeChatons.children.length > 0) select.appendChild(groupeChatons);
   select.value = valeurActuelle;
 }
 
