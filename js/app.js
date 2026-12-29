@@ -85,7 +85,7 @@ document.querySelectorAll(".bouton-ajouter, .bouton-voir-soins").forEach(functio
   bouton.addEventListener("click", function () {
     const formulaireCible = document.getElementById(bouton.dataset.formulaire);
     formulaireCible.hidden = !formulaireCible.hidden;
-    if (!formulaireCible.hidden) formulaireCible.scrollIntoView();
+    if (!formulaireCible.hidden) formulaireCible.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 });
 
@@ -147,7 +147,7 @@ function commencerModification(chat) {
   document.getElementById("bouton-valider").textContent = "Enregistrer";
   document.getElementById("bouton-annuler").hidden = false;
   formulaire.hidden = false;
-  formulaire.scrollIntoView();
+  formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 formulaire.addEventListener("submit", function (evenement) {
@@ -475,7 +475,7 @@ function commencerModificationPiece(piece) {
   document.getElementById("bouton-valider-piece").textContent = "Enregistrer";
   document.getElementById("bouton-annuler-piece").hidden = false;
   formulairePiece.hidden = false;
-  formulairePiece.scrollIntoView();
+  formulairePiece.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 document.getElementById("bouton-annuler-piece").addEventListener("click", reinitialiserFormulairePiece);
@@ -780,7 +780,7 @@ function afficherPortees() {
       document.getElementById("bouton-valider-portee").textContent = "Enregistrer";
       document.getElementById("bouton-annuler-portee").hidden = false;
       formulairePortee.hidden = false;
-      formulairePortee.scrollIntoView();
+      formulairePortee.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     actions.appendChild(boutonModifier);
 
@@ -1344,7 +1344,7 @@ document.getElementById("bouton-planifier-soin-chaton").addEventListener("click"
   formulaire.hidden = false;
   remplirSelectChatsRdv();
   document.getElementById("champ-rdv-chat").value = chatonAffiche;
-  formulaire.scrollIntoView();
+  formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 
 document.getElementById("bouton-promouvoir-chaton").addEventListener("click", function () {
