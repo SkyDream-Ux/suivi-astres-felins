@@ -233,3 +233,25 @@ form button[type="submit"] {
 
 .carte-portee li.statut-promu { border-left: 6px solid #bbb; padding-left: 10px; opacity: 0.55; }
 .carte-portee li.statut-promu .pastille { color: #888; }
+
+/* ===== Portées repliables et confort tactile (session 25) ===== */
+.titre-portee {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-size: 17px;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+}
+.corps-portee {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.carte-portee.ouverte .corps-portee { max-height: 2000px; }
+* { -webkit-tap-highlight-color: transparent; }
+button:focus { outline: none; }

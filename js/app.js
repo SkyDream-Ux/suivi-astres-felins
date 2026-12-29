@@ -683,17 +683,25 @@ function afficherPortees() {
     const carte = document.createElement("div");
     carte.className = "carte-portee";
 
-    const titre = document.createElement("h3");
+    const titre = document.createElement("button");
+    titre.className = "titre-portee";
     titre.textContent = (portee.numero ? "Portée " + portee.numero + " — " : "Portée de ")
       + nomChat(portee.mereId)
       + " — née le " + formaterDate(portee.dateNaissance)
-      + " (" + calculerAge(portee.dateNaissance) + ")";
+      + " (" + calculerAge(portee.dateNaissance) + ") ▸";
     carte.appendChild(titre);
+    const corps = document.createElement("div");
+    corps.className = "corps-portee";
+    carte.appendChild(corps);
+    titre.addEventListener("click", function () {
+      const ouvert = carte.classList.toggle("ouverte");
+      titre.textContent = titre.textContent.replace(ouvert ? "▸" : "▾", ouvert ? "▾" : "▸");
+    });
 
     if (portee.pereNom) {
       const pere = document.createElement("p");
       pere.textContent = "Père : " + portee.pereNom;
-      carte.appendChild(pere);
+      corps.appendChild(pere);
     }
 
     const listeChatons = document.createElement("ul");
@@ -749,13 +757,13 @@ function afficherPortees() {
 
       listeChatons.appendChild(li);
     });
-    carte.appendChild(listeChatons);
+    corps.appendChild(listeChatons);
 
     // Mini-formulaire d'ajout de chaton, propre à cette portée
     const boutonAjouterChaton = document.createElement("button");
     boutonAjouterChaton.className = "bouton-ajouter-chaton";
     boutonAjouterChaton.textContent = "+ Ajouter un chaton";
-    carte.appendChild(boutonAjouterChaton);
+    corps.appendChild(boutonAjouterChaton);
     const formChaton = document.createElement("form");
     formChaton.hidden = true;
     boutonAjouterChaton.addEventListener("click", function () {
@@ -779,7 +787,7 @@ function afficherPortees() {
       sauvegarderDonnees(donnees);
       afficherPortees();
     });
-    carte.appendChild(formChaton);
+    corps.appendChild(formChaton);
 
     const actions = document.createElement("p");
     const boutonModifier = document.createElement("button");
@@ -809,7 +817,7 @@ function afficherPortees() {
       }
     });
     actions.appendChild(boutonSupprimerPortee);
-    carte.appendChild(actions);
+    corps.appendChild(actions);
 
     conteneur.appendChild(carte);
   });
@@ -842,7 +850,7 @@ function remplirSelectChatsRdv() {
   groupeChatons.label = "Chatons";
   donnees.portees.forEach(function (portee) {
     portee.chatons
-      .filter(function (chaton) { return chaton.statut !== "reserve"; })
+      .filter(function (chaton) { return chaton.statut !== "reserve" && !chaton.promu; })
       .forEach(function (chaton) {
         const option = document.createElement("option");
         option.value = chaton.id;
