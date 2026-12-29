@@ -81,6 +81,8 @@ boutons.forEach(function (bouton) {
       b.classList.toggle("actif", b === bouton);
     });
     if (bouton.dataset.ecran === "ecran-accueil") afficherTableauBord();
+majBoutonNotifications();
+notifierSiBesoin();
     fermerMenu();
   });
 });
@@ -1586,6 +1588,74 @@ function afficherTableauBord() {
       + " — " + (prochainRdv.chatId ? nomChat(prochainRdv.chatId) : "tous les chats")
     : "Aucun soin planifié.");
 }
+
+
+// ===== Session 30 : notifications locales =====
+function compterAlertesEtTaches() {
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  let alertes = donnees.rendezVous.filter(function (r) {
+    return !r.fait && r.date < aujourdHui;
+  }).length;
+  donnees.tachesNettoyage.forEach(function (t) {
+    if (!t.derniereFois) { alertes++; return; }
+    const prochaine = new Date(t.derniereFois + "T00:00:00");
+    prochaine.setDate(prochaine.getDate() + t.frequenceJours);
+    if (prochaine.toISOString().slice(0, 10) < aujourdHui) alertes++;
+  });
+  let taches = donnees.rendezVous.filter(function (r) {
+    return !r.fait && r.date === aujourdHui;
+  }).length;
+  donnees.tachesNettoyage.forEach(function (t) {
+    if (!t.derniereFois) return;
+    const prochaine = new Date(t.derniereFois + "T00:00:00");
+    prochaine.setDate(prochaine.getDate() + t.frequenceJours);
+    if (prochaine.toISOString().slice(0, 10) === aujourdHui) taches++;
+  });
+  return { alertes: alertes, taches: taches };
+}
+
+function notifierSiBesoin() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  if (localStorage.getItem("derniere-notification") === aujourdHui) return;
+  const compte = compterAlertesEtTaches();
+  if (compte.alertes === 0 && compte.taches === 0) return;
+  const morceaux = [];
+  if (compte.alertes > 0) morceaux.push(compte.alertes + " alerte" + (compte.alertes > 1 ? "s" : ""));
+  if (compte.taches > 0) morceaux.push(compte.taches + " tâche" + (compte.taches > 1 ? "s" : "") + " aujourd'hui");
+  const titre = "Suivi - " + ((donnees.parametres || {}).nom || "Astres Félins");
+  const options = { body: morceaux.join(", ") + " à la chatterie.", tag: "rappel-quotidien" };
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.ready.then(function (registration) {
+      registration.showNotification(titre, options);
+    });
+  } else {
+    new Notification(titre, options);
+  }
+  localStorage.setItem("derniere-notification", aujourdHui);
+}
+
+function majBoutonNotifications() {
+  const bouton = document.getElementById("bouton-notifications");
+  if (!("Notification" in window)) {
+    bouton.textContent = "Notifications non prises en charge";
+    bouton.disabled = true;
+  } else if (Notification.permission === "granted") {
+    bouton.textContent = "Notifications activées";
+    bouton.disabled = true;
+  } else if (Notification.permission === "denied") {
+    bouton.textContent = "Notifications refusées (réglages du navigateur)";
+    bouton.disabled = true;
+  }
+}
+
+document.getElementById("bouton-notifications").addEventListener("click", function () {
+  if (!("Notification" in window)) return;
+  Notification.requestPermission().then(function () {
+    majBoutonNotifications();
+    notifierSiBesoin();
+  });
+});
 
 // ===== Initialisation =====
 afficherChats();

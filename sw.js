@@ -40,3 +40,14 @@ self.addEventListener("fetch", (event) => {
       .catch(() => caches.match(event.request))
   );
 });
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
+      for (const fenetre of fenetres) {
+        if ("focus" in fenetre) return fenetre.focus();
+      }
+      return clients.openWindow(".");
+    })
+  );
+});
