@@ -690,6 +690,7 @@ function afficherPortees() {
     portee.chatons.forEach(function (chaton, index) {
       const li = document.createElement("li");
       const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+      if (chaton.promu) li.className = "statut-promu";
       li.className = "statut-" + chaton.statut;
       const texte = document.createElement("button");
       texte.className = "nom-chaton";
@@ -701,12 +702,13 @@ function afficherPortees() {
         + (chaton.robe ? ", " + chaton.robe : "") + " — ";
       const pastille = document.createElement("span");
       pastille.className = "pastille pastille-" + chaton.statut;
-      pastille.textContent = libelles[chaton.statut];
+      pastille.textContent = chaton.promu ? "promu" : libelles[chaton.statut];
       texte.appendChild(pastille);
       li.appendChild(texte);
 
       const boutonStatut = document.createElement("button");
       boutonStatut.textContent = "Statut";
+      if (chaton.promu) boutonStatut.disabled = true;
       boutonStatut.addEventListener("click", function () {
         const ordre = ["libre", "reserve", "garde"];
         const suivant = (ordre.indexOf(chaton.statut) + 1) % ordre.length;
@@ -1326,6 +1328,50 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
     lignesDetails("fiche-piece-details")
     + "<h3>Températures</h3>" + imageCourbe("courbe-temperature") + htmlTemp
     + "<h3>Nettoyage</h3>" + htmlNettoyage);
+});
+
+
+// ===== Session 23 : planifier un soin et promotion du chaton gardé =====
+document.getElementById("bouton-planifier-soin-chaton").addEventListener("click", function () {
+  if (!chatonAffiche) return;
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== "ecran-calendrier";
+  });
+  document.querySelectorAll("#menu-lateral button").forEach(function (bouton) {
+    bouton.classList.toggle("actif", bouton.dataset.ecran === "ecran-calendrier");
+  });
+  const formulaire = document.getElementById("formulaire-rendez-vous");
+  formulaire.hidden = false;
+  remplirSelectChatsRdv();
+  document.getElementById("champ-rdv-chat").value = chatonAffiche;
+  formulaire.scrollIntoView();
+});
+
+document.getElementById("bouton-promouvoir-chaton").addEventListener("click", function () {
+  const portee = donnees.portees.find(function (p) { return p.id === porteeAffichee; });
+  const chaton = trouverChaton();
+  if (!portee || !chaton) return;
+  if (chaton.promu) { alert("Ce chaton est déjà promu."); return; }
+  const statut = chaton.sexe === "femelle" ? "reproductrice" : "reproducteur";
+  if (!confirm("Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
+    + " ? Il restera visible, grisé, dans sa portée.")) return;
+  donnees.chats.push({
+    id: chaton.id,
+    nom: chaton.nom || "Chaton",
+    sexe: chaton.sexe,
+    dateNaissance: portee.dateNaissance,
+    robe: chaton.robe || "",
+    statut: statut,
+    notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
+      + " de " + nomChat(portee.mereId) + "."
+  });
+  chaton.promu = true;
+  sauvegarderDonnees(donnees);
+  afficherChats();
+  afficherPortees();
+  remplirSelectMeres();
+  remplirSelectChatsRdv();
+  alert((chaton.nom || "Le chaton") + " est maintenant dans la liste des chats, en " + statut + ".");
 });
 
 // ===== Initialisation =====

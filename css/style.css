@@ -230,3 +230,6 @@ form button[type="submit"] {
   font-weight: bold;
   padding: 6px 10px;
 }
+
+.carte-portee li.statut-promu { border-left: 6px solid #bbb; padding-left: 10px; opacity: 0.55; }
+.carte-portee li.statut-promu .pastille { color: #888; }

@@ -6,22 +6,36 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - Suivre les chats de l'élevage : identité, santé, reproduction
 - Suivre les portées : naissance, chatons, réservations, départs
 - Ne pas rater les rendez-vous vétérinaires et les rappels
-- Suivre l'etats des pieces de l'élevage (planning de nettoyage, temperature, ..)
+- Suivre l'état des pièces de l'élevage (planning de nettoyage, température, ..)
 
-## Fonctionnalités prévues
+## Fonctionnalités
 - [X] Liste des chats avec fiche détaillée
 - [X] Ajout, modification, suppression d'un chat
-- [X] Ajout, modification, suppression d'une piece
+- [X] Ajout, modification, suppression d'une pièce
 - [X] Portées et chatons rattachés à leur mère
+- [X] Déclarer une portée avec numéro manuel
+- [X] Statuts des chatons en couleur : libre, réservé, gardé par l'élevage
+- [X] Fiche par chaton : identité, soins, relevés de poids et courbe
+- [X] Promotion d'un chaton gardé en reproducteur, grisé dans sa portée
 - [X] Rendez-vous véto avec dates et rappels
-- [X] Calendrier avec rapelle des soins à faire (possibilité future, affichier un reel agenda ?)
-- [X] Relever pondérale par Chatons / Chats (Courbe)
-- [X] Relever des températures par piece (Courbe)
-- [ ] Planning de nettoyage par piece
-- [ ] Possibilité de faire des exports PDF concernant chats, chatons et pieces
-- [ ] Recherche et filtres
-- [ ] Sauvegarde et export des données
+- [X] Calendrier des soins : chats et chatons, en retard, aujourd'hui, faits
+- [X] Planifier un soin depuis la fiche d'un chaton
+- [X] Soins en listes repliables dans les fiches
+- [X] Relevé pondéral par chaton / chat (courbe)
+- [X] Relevé des températures par pièce (courbe, cible)
+- [X] Planning de nettoyage par pièce
+- [X] Exports PDF : listes et fiches chats, chatons, pièces, courbes comprises
+- [X] Recherche dans les chats, portées et pièces
+- [X] Sauvegarde et restauration des données (JSON)
+- [X] Paramètres de l'élevage : nom, contact, vétérinaire
+- [X] Boutons stylisés, suppressions en croix rouge
 
 ## Refonte UX
 - [X] Menu hamburger latéral avec animation glisser
 - [X] Formulaires cachés, ouverts par un bouton à côté du titre
+- [X] Ajout de chaton repliable dans chaque portée
+
+## Idées pour la suite
+- [ ] Vue « à faire aujourd'hui » : soins et nettoyage dus
+- [ ] Synchronisation entre téléphones
+- [ ] Afficher un réel agenda dans le calendrier ?
