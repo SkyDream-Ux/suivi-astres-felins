@@ -143,6 +143,14 @@ form button {
 .carte-portee li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f3f3f3; }
 .carte-portee li span { flex: 1; }
 
+.carte-portee li.statut-libre { border-left: 6px solid #2e9e5b; padding-left: 10px; }
+.carte-portee li.statut-reserve { border-left: 6px solid #2b7cd3; padding-left: 10px; }
+.carte-portee li.statut-garde { border-left: 6px solid #8e44ad; padding-left: 10px; }
+.pastille { font-weight: bold; }
+.pastille-libre { color: #2e9e5b; }
+.pastille-reserve { color: #2b7cd3; }
+.pastille-garde { color: #8e44ad; }
+
 /* ===== Calendrier des soins ===== */
 #liste-rendez-vous { list-style: none; padding: 0; }
 #liste-rendez-vous li {

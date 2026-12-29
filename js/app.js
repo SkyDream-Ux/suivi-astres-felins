@@ -663,21 +663,28 @@ function afficherPortees() {
     }
     portee.chatons.forEach(function (chaton, index) {
       const li = document.createElement("li");
+      const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+      li.className = "statut-" + chaton.statut;
       const texte = document.createElement("span");
       texte.textContent = (chaton.nom || "Chaton " + (index + 1))
         + " — " + (chaton.sexe === "femelle" ? "femelle" : "mâle")
-        + (chaton.robe ? ", " + chaton.robe : "")
-        + (chaton.reserve ? " — réservé" : " — disponible");
+        + (chaton.robe ? ", " + chaton.robe : "") + " — ";
+      const pastille = document.createElement("span");
+      pastille.className = "pastille pastille-" + chaton.statut;
+      pastille.textContent = libelles[chaton.statut];
+      texte.appendChild(pastille);
       li.appendChild(texte);
 
-      const boutonReserve = document.createElement("button");
-      boutonReserve.textContent = chaton.reserve ? "Libérer" : "Réserver";
-      boutonReserve.addEventListener("click", function () {
-        chaton.reserve = !chaton.reserve;
+      const boutonStatut = document.createElement("button");
+      boutonStatut.textContent = "Statut";
+      boutonStatut.addEventListener("click", function () {
+        const ordre = ["libre", "reserve", "garde"];
+        const suivant = (ordre.indexOf(chaton.statut) + 1) % ordre.length;
+        chaton.statut = ordre[suivant];
         sauvegarderDonnees(donnees);
         afficherPortees();
       });
-      li.appendChild(boutonReserve);
+      li.appendChild(boutonStatut);
 
       const boutonSupprimer = document.createElement("button");
       boutonSupprimer.textContent = "Supprimer";

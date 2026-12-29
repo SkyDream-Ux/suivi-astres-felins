@@ -25,7 +25,19 @@ function donneesVides() {
 function chargerDonnees() {
   const brut = localStorage.getItem(CLE);
   if (!brut) return donneesVides();
-  return Object.assign(donneesVides(), JSON.parse(brut));
+  const donnees = Object.assign(donneesVides(), JSON.parse(brut));
+
+  // Migration : reserve (vrai/faux) devient statut (libre/reserve/garde)
+  donnees.portees.forEach(function (portee) {
+    portee.chatons.forEach(function (chaton) {
+      if (!chaton.statut) {
+        chaton.statut = chaton.reserve ? "reserve" : "libre";
+        delete chaton.reserve;
+      }
+    });
+  });
+
+  return donnees;
 }
 
 function sauvegarderDonnees(donnees) {
