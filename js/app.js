@@ -719,7 +719,7 @@ function afficherPortees() {
     }
     portee.chatons.forEach(function (chaton, index) {
       const li = document.createElement("li");
-      const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+      const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage", vendu: "vendu" };
       if (chaton.promu) li.className = "statut-promu";
       li.className = "statut-" + chaton.statut;
       const texte = document.createElement("button");
@@ -740,7 +740,7 @@ function afficherPortees() {
       boutonStatut.textContent = "Statut";
       if (chaton.promu) boutonStatut.disabled = true;
       boutonStatut.addEventListener("click", function () {
-        const ordre = ["libre", "reserve", "garde"];
+        const ordre = ["libre", "reserve", "vendu", "garde"];
         const suivant = (ordre.indexOf(chaton.statut) + 1) % ordre.length;
         chaton.statut = ordre[suivant];
         sauvegarderDonnees(donnees);
@@ -857,7 +857,7 @@ function remplirSelectChatsRdv() {
   groupeChatons.label = "Chatons";
   donnees.portees.forEach(function (portee) {
     portee.chatons
-      .filter(function (chaton) { return chaton.statut !== "reserve" && !chaton.promu; })
+      .filter(function (chaton) { return chaton.statut !== "reserve" && chaton.statut !== "vendu" && !chaton.promu; })
       .forEach(function (chaton) {
         const option = document.createElement("option");
         option.value = chaton.id;
@@ -963,7 +963,7 @@ function ouvrirFicheChaton(porteeId, chatonId) {
   const chaton = trouverChaton();
   if (!portee || !chaton) return;
 
-  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage", vendu: "vendu" };
   document.getElementById("fiche-chaton-nom").textContent = chaton.nom || "Chaton";
   const details = document.getElementById("fiche-chaton-details");
   details.innerHTML = "";
@@ -1265,7 +1265,7 @@ document.getElementById("bouton-pdf-chats").addEventListener("click", function (
 });
 
 document.getElementById("bouton-pdf-portees").addEventListener("click", function () {
-  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage" };
+  const libelles = { libre: "libre", reserve: "réservé", garde: "gardé par l'élevage", vendu: "vendu" };
   let html = "";
   donnees.portees.forEach(function (portee) {
     html += "<h3>Portée de " + echapperHtml(nomChat(portee.mereId))
@@ -1540,18 +1540,20 @@ function afficherTableauBord() {
   const reproducteurs = donnees.chats.filter(function (c) { return c.statut === "reproducteur"; }).length;
   ligne(chiffres, donnees.chats.length + " chats (" + reproductrices
     + " reproductrices, " + reproducteurs + " reproducteurs)");
-  let libres = 0, reserves = 0, gardes = 0;
+  let libres = 0, reserves = 0, gardes = 0, vendus = 0;
   donnees.portees.forEach(function (portee) {
     portee.chatons.forEach(function (chaton) {
       if (chaton.promu) return;
       if (chaton.statut === "libre") libres++;
       else if (chaton.statut === "reserve") reserves++;
       else if (chaton.statut === "garde") gardes++;
+      else if (chaton.statut === "vendu") vendus++;
     });
   });
   ligne(chiffres, donnees.portees.length + " portées, "
-    + (libres + reserves + gardes) + " chatons ("
-    + libres + " libres, " + reserves + " réservés, " + gardes + " gardés)");
+    + (libres + reserves + gardes + vendus) + " chatons ("
+    + libres + " libres, " + reserves + " réservés, " + gardes + " gardés, "
+    + vendus + " vendus)");
   const prochainRdv = donnees.rendezVous
     .filter(function (r) { return !r.fait && r.date >= aujourdHui; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];

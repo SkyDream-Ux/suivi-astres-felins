@@ -150,6 +150,8 @@ form button {
 .pastille-libre { color: #2e9e5b; }
 .pastille-reserve { color: #2b7cd3; }
 .pastille-garde { color: #8e44ad; }
+.pastille-vendu { color: #888; }
+.carte-portee li.statut-vendu { border-left: 6px solid #bbb; padding-left: 10px; opacity: 0.6; }
 
 /* ===== Calendrier des soins ===== */
 #liste-rendez-vous { list-style: none; padding: 0; }
