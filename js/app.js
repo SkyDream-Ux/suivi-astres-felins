@@ -759,7 +759,7 @@ function afficherPortees() {
         nom: formChaton.querySelector(".chaton-nom").value.trim(),
         sexe: formChaton.querySelector(".chaton-sexe").value,
         robe: formChaton.querySelector(".chaton-robe").value.trim(),
-        reserve: false
+        statut: "libre"
       });
       sauvegarderDonnees(donnees);
       afficherPortees();
