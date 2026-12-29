@@ -30,10 +30,10 @@ function calculerAge(iso) {
   aujourdHui.setHours(0, 0, 0, 0);
   const jours = Math.floor((aujourdHui - naissance) / 86400000);
   if (jours < 0) return "à naître";
-  if (jours < 7) return jours + " j";
+  if (jours < 7) return jours + " jour" + (jours > 1 ? "s" : "");
   if (jours < 60) {
     const semaines = Math.floor(jours / 7);
-    return semaines + " s, " + jours + " j";
+    return semaines + " semaine" + (semaines > 1 ? "s" : "") + ", " + jours + " jour" + (jours > 1 ? "s" : "");
   }
   let mois = (aujourdHui.getFullYear() - naissance.getFullYear()) * 12
            + (aujourdHui.getMonth() - naissance.getMonth());
@@ -1459,17 +1459,39 @@ function afficherTableauBord() {
     const section = document.createElement("div");
     section.className = "bloc-bord " + (classe || "");
     const h = document.createElement("h3");
-    h.textContent = titre;
+    const texteTitre = document.createElement("span");
+    texteTitre.textContent = titre;
+    h.appendChild(texteTitre);
+    const pastille = document.createElement("span");
+    pastille.className = "pastille-compteur";
+    pastille.hidden = true;
+    h.appendChild(pastille);
     section.appendChild(h);
+    const corps = document.createElement("div");
+    corps.className = "corps-bord";
+    section.appendChild(corps);
+    h.addEventListener("click", function () {
+      if (section.classList.contains("repliable")) {
+        section.classList.toggle("ouverte");
+      }
+    });
     zone.appendChild(section);
+    section._corps = corps;
+    section._pastille = pastille;
+    section._nb = 0;
     return section;
   }
   function ligne(section, texte, classe) {
     const p = document.createElement("p");
     p.textContent = texte;
     if (classe) p.className = classe;
-    section.appendChild(p);
+    section._corps.appendChild(p);
     return p;
+  }
+  function finaliserBloc(section, nombre) {
+    section._pastille.textContent = nombre;
+    section._pastille.hidden = nombre === 0;
+    if (nombre > 5) section.classList.add("repliable");
   }
 
   // Alertes
@@ -1511,6 +1533,7 @@ function afficherTableauBord() {
     }
   });
   if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
+  finaliserBloc(alertes, nbAlertes);
 
   // Aujourd'hui
   const jour = bloc("Aujourd'hui");
@@ -1533,6 +1556,7 @@ function afficherTableauBord() {
     }
   });
   if (nbJour === 0) ligne(jour, "Rien de prévu aujourd'hui.");
+  finaliserBloc(jour, nbJour);
 
   // Chiffres clés
   const chiffres = bloc("L'élevage en chiffres");

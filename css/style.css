@@ -281,3 +281,24 @@ button:focus { outline: none; }
   text-decoration: none;
   font-weight: bold;
 }
+
+/* ===== Tableau de bord : pastilles et blocs repliables (session 29) ===== */
+.bloc-bord h3 { display: flex; align-items: center; gap: 8px; }
+.pastille-compteur {
+  background: #c0392b;
+  color: white;
+  border-radius: 12px;
+  padding: 1px 9px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.bloc-bord:not(.bloc-alertes) .pastille-compteur { background: #e67e22; }
+.bloc-bord.repliable h3 { cursor: pointer; }
+.bloc-bord.repliable h3::after { content: "▸"; margin-left: auto; }
+.bloc-bord.repliable.ouverte h3::after { content: "▾"; }
+.bloc-bord.repliable .corps-bord {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.bloc-bord.repliable.ouverte .corps-bord { max-height: 2000px; }

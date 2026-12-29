@@ -14,7 +14,7 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Ajout, modification, suppression d'une pièce
 - [X] Portées et chatons rattachés à leur mère
 - [X] Déclarer une portée avec numéro manuel
-- [X] Statuts des chatons en couleur : libre, réservé, gardé par l'élevage
+- [X] Statuts des chatons en couleur : libre, réservé, vendu, gardé par l'élevage
 - [X] Fiche par chaton : identité, soins, relevés de poids et courbe
 - [X] Promotion d'un chaton gardé en reproducteur, grisé dans sa portée
 - [X] Rendez-vous véto avec dates et rappels
@@ -27,7 +27,10 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Exports PDF : listes et fiches chats, chatons, pièces, courbes comprises
 - [X] Recherche dans les chats, portées et pièces
 - [X] Sauvegarde et restauration des données (JSON)
-- [X] Paramètres de l'élevage : nom, contact, vétérinaire
+- [X] Paramètres de l'élevage : nom, contact, vétérinaire avec appel et e-mail depuis le menu
+- [X] Tableau de bord en accueil : alertes, aujourd'hui, chiffres clés
+- [X] Numéro de puce des chats et chatons, parents du chat promu
+- [X] Âge en jours, semaines, mois, années selon l'âge réel
 - [X] Boutons stylisés, suppressions en croix rouge
 
 ## Refonte UX
@@ -36,6 +39,5 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Ajout de chaton repliable dans chaque portée
 
 ## Idées pour la suite
-- [ ] Vue « à faire aujourd'hui » : soins et nettoyage dus
 - [ ] Synchronisation entre téléphones
 - [ ] Afficher un réel agenda dans le calendrier ?
