@@ -906,7 +906,82 @@ document.getElementById("formulaire-rendez-vous").addEventListener("submit", fun
   afficherCalendrier();
 });
 
+
+// ===== Session 33 : agenda mensuel =====
+let moisAffiche = new Date();
+moisAffiche.setDate(1);
+
+function afficherAgenda() {
+  const zone = document.getElementById("agenda-mois");
+  zone.innerHTML = "";
+  const annee = moisAffiche.getFullYear();
+  const mois = moisAffiche.getMonth();
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+
+  const entete = document.createElement("div");
+  entete.className = "agenda-entete";
+  const precedent = document.createElement("button");
+  precedent.textContent = "‹";
+  precedent.addEventListener("click", function () {
+    moisAffiche.setMonth(moisAffiche.getMonth() - 1);
+    afficherAgenda();
+  });
+  const titre = document.createElement("h3");
+  titre.textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const suivant = document.createElement("button");
+  suivant.textContent = "›";
+  suivant.addEventListener("click", function () {
+    moisAffiche.setMonth(moisAffiche.getMonth() + 1);
+    afficherAgenda();
+  });
+  entete.appendChild(precedent);
+  entete.appendChild(titre);
+  entete.appendChild(suivant);
+  zone.appendChild(entete);
+
+  const grille = document.createElement("div");
+  grille.className = "agenda-grille";
+  ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].forEach(function (jour) {
+    const cellule = document.createElement("div");
+    cellule.className = "agenda-jour-semaine";
+    cellule.textContent = jour;
+    grille.appendChild(cellule);
+  });
+
+  const premierJour = new Date(annee, mois, 1);
+  const decalage = (premierJour.getDay() + 6) % 7;
+  const nbJours = new Date(annee, mois + 1, 0).getDate();
+  for (let i = 0; i < decalage; i++) {
+    grille.appendChild(document.createElement("div"));
+  }
+  for (let jour = 1; jour <= nbJours; jour++) {
+    const date = annee + "-" + String(mois + 1).padStart(2, "0") + "-" + String(jour).padStart(2, "0");
+    const cellule = document.createElement("button");
+    cellule.className = "agenda-jour";
+    if (date === aujourdHui) cellule.classList.add("agenda-aujourdhui");
+    const numero = document.createElement("span");
+    numero.textContent = jour;
+    cellule.appendChild(numero);
+    const soins = donnees.rendezVous.filter(function (r) { return r.date === date; });
+    if (soins.length > 0) {
+      const point = document.createElement("span");
+      point.className = "agenda-point" + (soins.some(function (r) { return !r.fait && date < aujourdHui; }) ? " agenda-point-retard" : "");
+      point.textContent = soins.length > 1 ? soins.length : "●";
+      cellule.appendChild(point);
+    }
+    cellule.addEventListener("click", function () {
+      const formulaire = document.getElementById("formulaire-rendez-vous");
+      formulaire.hidden = false;
+      document.getElementById("champ-rdv-date").value = date;
+      formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    grille.appendChild(cellule);
+  }
+  zone.appendChild(grille);
+}
+
 function afficherCalendrier() {
+  afficherAgenda();
   const liste = document.getElementById("liste-rendez-vous");
   liste.innerHTML = "";
   document.getElementById("calendrier-vide").hidden = donnees.rendezVous.length > 0;
