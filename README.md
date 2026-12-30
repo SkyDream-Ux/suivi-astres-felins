@@ -48,4 +48,4 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
 ## Idées pour la suite
 - [ ] Synchronisation entre téléphones
-- [ ] Afficher un réel agenda dans le calendrier ?
+- [X] Afficher un réel agenda dans le calendrier ?
