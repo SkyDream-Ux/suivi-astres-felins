@@ -40,6 +40,11 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Numéro de puce des chats et chatons, parents du chat promu
 - [X] Âge en jours, semaines, mois, années selon l'âge réel
 - [X] Boutons stylisés, suppressions en croix rouge
+- [X] Icônes mâle et femelle, bandeau de titre ancré
+- [X] Échelles des deux côtés sur le graphique température-hygrométrie, filtre de période 7 jours, 30 jours, tout ou personnalisée
+- [X] Différences entre relevés de poids, bilans 7 jours, 30 jours ou personnalisé, affichage en kg au-delà de 999 g
+- [X] Comparaison de deux courbes de poids sur le même graphique
+- [X] Alertes de pesée réglables, bloc « Pesées à faire » dans le tableau de bord
 
 ## Refonte UX
 - [X] Menu hamburger latéral avec animation glisser
@@ -47,5 +52,6 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Ajout de chaton repliable dans chaque portée
 
 ## Idées pour la suite
+- [ ] Historique des soins par animal en PDF (à donner au vétérinaire ou à l'adoptant)
 - [ ] Synchronisation entre téléphones
 - [X] Afficher un réel agenda dans le calendrier ?
