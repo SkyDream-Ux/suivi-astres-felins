@@ -1675,10 +1675,14 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
     .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
   let htmlTemp = "<p>Aucun relevé de température.</p>";
   if (releves.length > 0) {
-    htmlTemp = "<table><tr><th>Date</th><th>Heure</th><th>Température</th></tr>";
+    htmlTemp = "<table><tr><th>Date</th><th>Heure</th><th>Température</th><th>Hygrométrie</th></tr>";
     releves.forEach(function (r) {
+      const hygro = donnees.relevesHygrometrie.find(function (h) {
+        return h.pieceId === piece.id && h.date === r.date && h.heure === r.heure;
+      });
       htmlTemp += "<tr><td>" + formaterDate(r.date) + "</td><td>" + echapperHtml(r.heure)
-        + "</td><td>" + r.valeur + " °C</td></tr>";
+        + "</td><td>" + r.valeur + " °C</td><td>"
+        + (hygro ? hygro.valeur + "%" : "—") + "</td></tr>";
     });
     htmlTemp += "</table>";
   }
@@ -1694,7 +1698,7 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
   }
   exporterPdf("Fiche de la pièce " + piece.nom,
     lignesDetails("fiche-piece-details")
-    + "<h3>Températures</h3>" + imageCourbe("courbe-temperature") + htmlTemp
+    + "<h3>Température et hygrométrie</h3>" + imageCourbe("courbe-temperature") + htmlTemp
     + "<h3>Nettoyage</h3>" + htmlNettoyage);
 });
 
