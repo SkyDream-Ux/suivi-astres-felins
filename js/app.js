@@ -56,6 +56,38 @@ function nomChat(id) {
 
 // ===== Navigation par onglets =====
 
+// ===== Session 31 : historique et bouton précédent du téléphone =====
+let ecranCourant = "ecran-accueil";
+let navigationHistorique = false;
+
+function montrerEcran(idEcran) {
+  document.querySelectorAll("main section").forEach(function (section) {
+    section.hidden = section.id !== idEcran;
+  });
+  boutons.forEach(function (b) {
+    b.classList.toggle("actif", b.dataset.ecran === idEcran);
+  });
+  if (idEcran === "ecran-accueil") afficherTableauBord();
+  ecranCourant = idEcran;
+}
+
+function allerEcran(idEcran) {
+  if (idEcran === ecranCourant) return;
+  montrerEcran(idEcran);
+  if (!navigationHistorique) {
+    history.pushState({ ecran: idEcran }, "", "#" + idEcran.replace("ecran-", ""));
+  }
+}
+
+window.addEventListener("popstate", function (evenement) {
+  const cible = (evenement.state && evenement.state.ecran) || "ecran-accueil";
+  navigationHistorique = true;
+  montrerEcran(cible);
+  navigationHistorique = false;
+});
+
+
+
 const boutons = document.querySelectorAll("#menu-lateral button");
 const menuLateral = document.getElementById("menu-lateral");
 const voile = document.getElementById("voile");
@@ -72,15 +104,7 @@ function fermerMenu() {
 
 boutons.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
-    // Masquer tous les écrans, afficher celui demandé
-    document.querySelectorAll("main section").forEach(function (section) {
-      section.hidden = section.id !== bouton.dataset.ecran;
-    });
-    // Mettre en évidence l'onglet actif
-    boutons.forEach(function (b) {
-      b.classList.toggle("actif", b === bouton);
-    });
-    if (bouton.dataset.ecran === "ecran-accueil") afficherTableauBord();
+    allerEcran(bouton.dataset.ecran);
 majBoutonNotifications();
 notifierSiBesoin();
     fermerMenu();
@@ -245,9 +269,7 @@ function ouvrirFiche(id) {
   document.getElementById("fiche-notes").value = chat.notes || "";
   remplirSoinsFiche("soins-fiche-chat", id);
 
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-fiche-chat";
-  });
+  allerEcran("ecran-fiche-chat");
 }
 function relevesDuChat() {
   return donnees.relevesPoids
@@ -297,9 +319,7 @@ document.getElementById("bouton-enregistrer-notes").addEventListener("click", fu
 
 document.getElementById("bouton-retour-chats").addEventListener("click", function () {
   chatAffiche = null;
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-chats";
-  });
+  allerEcran("ecran-chats");
 });
 
 document.getElementById("formulaire-poids").addEventListener("submit", function (evenement) {
@@ -529,16 +549,12 @@ function ouvrirFichePiece(id) {
   afficherTemperatures();
   afficherNettoyage();
 
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-fiche-piece";
-  });
+  allerEcran("ecran-fiche-piece");
 }
 
 document.getElementById("bouton-retour-pieces").addEventListener("click", function () {
   pieceAffichee = null;
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-pieces";
-  });
+  allerEcran("ecran-pieces");
 });
 
 document.getElementById("formulaire-temperature").addEventListener("submit", function (evenement) {
@@ -1001,9 +1017,7 @@ function ouvrirFicheChaton(porteeId, chatonId) {
   afficherRelevesChaton();
   remplirSoinsFiche("soins-fiche-chaton", chatonAffiche);
 
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-fiche-chaton";
-  });
+  allerEcran("ecran-fiche-chaton");
 }
 
 function afficherRelevesChaton() {
@@ -1042,9 +1056,7 @@ function afficherRelevesChaton() {
 document.getElementById("bouton-retour-portees").addEventListener("click", function () {
   porteeAffichee = null;
   chatonAffiche = null;
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-portees";
-  });
+  allerEcran("ecran-portees");
 });
 
 document.getElementById("formulaire-poids-chaton").addEventListener("submit", function (evenement) {
@@ -1396,12 +1408,7 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
 // ===== Session 23 : planifier un soin et promotion du chaton gardé =====
 document.getElementById("bouton-planifier-soin-chaton").addEventListener("click", function () {
   if (!chatonAffiche) return;
-  document.querySelectorAll("main section").forEach(function (section) {
-    section.hidden = section.id !== "ecran-calendrier";
-  });
-  document.querySelectorAll("#menu-lateral button").forEach(function (bouton) {
-    bouton.classList.toggle("actif", bouton.dataset.ecran === "ecran-calendrier");
-  });
+  allerEcran("ecran-calendrier");
   const formulaire = document.getElementById("formulaire-rendez-vous");
   formulaire.hidden = false;
   remplirSelectChatsRdv();
