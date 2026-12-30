@@ -199,6 +199,9 @@
             <label>Température (°C)
             <input type="number" id="champ-temperature" min="-10" max="45" step="0.1" required placeholder="ex : 23.5">
             </label>
+            <label>Hygrométrie (%)
+            <input type="number" id="champ-hygrometrie" min="0" max="100" step="1" placeholder="ex : 52">
+            </label>
             <button type="submit">Ajouter le relevé</button>
         </form>
     
@@ -206,18 +209,6 @@
         <canvas id="courbe-hygrometrie" width="640" height="360"></canvas>
         <p id="hygrometrie-vide">Aucun relevé pour le moment.</p>
         <ul id="liste-hygrometries"></ul>
-        <form id="formulaire-hygrometrie">
-            <label>Date
-            <input type="date" id="champ-date-hygrometrie" required>
-            </label>
-            <label>Heure
-            <input type="time" id="champ-heure-hygrometrie" required>
-            </label>
-            <label>Hygrométrie (%)
-            <input type="number" id="champ-hygrometrie" min="0" max="100" step="1" required placeholder="ex : 52">
-            </label>
-            <button type="submit">Ajouter le relevé</button>
-        </form>
 
         <h3>Nettoyage</h3>
         <ul id="liste-nettoyage"></ul>

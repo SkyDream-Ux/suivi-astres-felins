@@ -575,9 +575,21 @@ document.getElementById("formulaire-temperature").addEventListener("submit", fun
     valeur: Number(document.getElementById("champ-temperature").value)
   });
 
+  const hygrometrie = document.getElementById("champ-hygrometrie").value;
+  if (hygrometrie !== "") {
+    donnees.relevesHygrometrie.push({
+      id: nouvelId("hygro"),
+      pieceId: pieceAffichee,
+      date: document.getElementById("champ-date-temperature").value,
+      heure: document.getElementById("champ-heure-temperature").value,
+      valeur: Number(hygrometrie)
+    });
+  }
   sauvegarderDonnees(donnees);
   document.getElementById("champ-temperature").value = "";
+  document.getElementById("champ-hygrometrie").value = "";
   afficherTemperatures();
+  afficherHygrometries();
 });
 
 function afficherTemperatures() {
@@ -626,20 +638,6 @@ function afficherTemperatures() {
 }
 
 
-document.getElementById("formulaire-hygrometrie").addEventListener("submit", function (evenement) {
-  evenement.preventDefault();
-  if (!pieceAffichee) return;
-  donnees.relevesHygrometrie.push({
-    id: nouvelId("hygro"),
-    pieceId: pieceAffichee,
-    date: document.getElementById("champ-date-hygrometrie").value,
-    heure: document.getElementById("champ-heure-hygrometrie").value,
-    valeur: Number(document.getElementById("champ-hygrometrie").value)
-  });
-  sauvegarderDonnees(donnees);
-  document.getElementById("champ-hygrometrie").value = "";
-  afficherHygrometries();
-});
 
 function afficherHygrometries() {
   const releves = donnees.relevesHygrometrie
