@@ -121,9 +121,17 @@
             <label>Mère
             <select id="champ-portee-mere" required></select>
             </label>
-            <label>Père (nom, si connu)
-            <input type="text" id="champ-portee-pere">
+            <label>Père
+            <select id="champ-portee-pere-choix"></select>
             </label>
+            <div id="pere-autre" hidden>
+                <label>Nom du père (autre élevage)
+                <input type="text" id="champ-portee-pere">
+                </label>
+                <label>Élevage d'origine
+                <input type="text" id="champ-portee-pere-elevage" placeholder="ex : Les Chats du Rhin">
+                </label>
+            </div>
             <label>Date de naissance
             <input type="date" id="champ-portee-naissance" required>
             </label>
@@ -158,6 +166,9 @@
             <label>Température cible (°C)
             <input type="number" id="champ-piece-temperature" min="10" max="35" step="0.5" placeholder="ex : 24">
             </label>
+            <label>Hygrométrie cible (%)
+            <input type="number" id="champ-piece-hygrometrie" min="20" max="90" step="1" placeholder="ex : 50">
+            </label>
             <label>Notes
             <textarea id="champ-piece-notes" rows="2"></textarea>
             </label>
@@ -191,6 +202,23 @@
             <button type="submit">Ajouter le relevé</button>
         </form>
     
+        <h3>Relevés d'hygrométrie</h3>
+        <canvas id="courbe-hygrometrie" width="640" height="360"></canvas>
+        <p id="hygrometrie-vide">Aucun relevé pour le moment.</p>
+        <ul id="liste-hygrometries"></ul>
+        <form id="formulaire-hygrometrie">
+            <label>Date
+            <input type="date" id="champ-date-hygrometrie" required>
+            </label>
+            <label>Heure
+            <input type="time" id="champ-heure-hygrometrie" required>
+            </label>
+            <label>Hygrométrie (%)
+            <input type="number" id="champ-hygrometrie" min="0" max="100" step="1" required placeholder="ex : 52">
+            </label>
+            <button type="submit">Ajouter le relevé</button>
+        </form>
+
         <h3>Nettoyage</h3>
         <ul id="liste-nettoyage"></ul>
         <form id="formulaire-nettoyage">

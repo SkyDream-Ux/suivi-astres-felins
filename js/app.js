@@ -159,7 +159,8 @@ function afficherChats() {
       if (confirm("Supprimer " + chat.nom + " ?")) {
         donnees.chats = donnees.chats.filter(function (c) { return c.id !== chat.id; });
         sauvegarderDonnees(donnees);
-        afficherChats();
+        if (!donnees.relevesHygrometrie) donnees.relevesHygrometrie = [];
+afficherChats();
       }
     });
     li.appendChild(boutonSupprimer);
@@ -478,6 +479,8 @@ formulairePiece.addEventListener("submit", function (evenement) {
     nom: document.getElementById("champ-piece-nom").value.trim(),
     usage: document.getElementById("champ-piece-usage").value,
     temperatureCible: temperature === "" ? null : Number(temperature),
+    hygrometrieCible: document.getElementById("champ-piece-hygrometrie").value === ""
+      ? null : Number(document.getElementById("champ-piece-hygrometrie").value),
     notes: document.getElementById("champ-piece-notes").value
   };
 
@@ -508,6 +511,7 @@ function commencerModificationPiece(piece) {
   document.getElementById("champ-piece-nom").value = piece.nom;
   document.getElementById("champ-piece-usage").value = piece.usage;
   document.getElementById("champ-piece-temperature").value = piece.temperatureCible ?? "";
+  document.getElementById("champ-piece-hygrometrie").value = piece.hygrometrieCible ?? "";
   document.getElementById("champ-piece-notes").value = piece.notes || "";
   document.getElementById("titre-formulaire-piece").textContent = "Modifier " + piece.nom;
   document.getElementById("bouton-valider-piece").textContent = "Enregistrer";
@@ -530,6 +534,7 @@ function ouvrirFichePiece(id) {
   const lignes = [
     ["Usage", piece.usage],
     ["Température cible", piece.temperatureCible ? piece.temperatureCible + " °C" : "non définie"],
+    ["Hygrométrie cible", piece.hygrometrieCible ? piece.hygrometrieCible + " %" : "non définie"],
     ["Notes", piece.notes || "—"]
   ];
   lignes.forEach(function (ligne) {
@@ -547,6 +552,7 @@ function ouvrirFichePiece(id) {
     String(maintenant.getHours()).padStart(2, "0") + ":" + String(maintenant.getMinutes()).padStart(2, "0");
 
   afficherTemperatures();
+  afficherHygrometries();
   afficherNettoyage();
 
   allerEcran("ecran-fiche-piece");
@@ -619,6 +625,59 @@ function afficherTemperatures() {
   );
 }
 
+
+document.getElementById("formulaire-hygrometrie").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  if (!pieceAffichee) return;
+  donnees.relevesHygrometrie.push({
+    id: nouvelId("hygro"),
+    pieceId: pieceAffichee,
+    date: document.getElementById("champ-date-hygrometrie").value,
+    heure: document.getElementById("champ-heure-hygrometrie").value,
+    valeur: Number(document.getElementById("champ-hygrometrie").value)
+  });
+  sauvegarderDonnees(donnees);
+  document.getElementById("champ-hygrometrie").value = "";
+  afficherHygrometries();
+});
+
+function afficherHygrometries() {
+  const releves = donnees.relevesHygrometrie
+    .filter(function (r) { return r.pieceId === pieceAffichee; })
+    .sort(function (a, b) {
+      const cleA = a.date + " " + a.heure;
+      const cleB = b.date + " " + b.heure;
+      return cleA < cleB ? -1 : 1;
+    });
+  const liste = document.getElementById("liste-hygrometries");
+  liste.innerHTML = "";
+  document.getElementById("hygrometrie-vide").hidden = releves.length > 0;
+  document.getElementById("courbe-hygrometrie").hidden = releves.length < 2;
+  releves.slice().reverse().forEach(function (releve) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(releve.date) + " " + releve.heure + " — " + releve.valeur + " %";
+    li.appendChild(texte);
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      donnees.relevesHygrometrie = donnees.relevesHygrometrie.filter(function (r) { return r.id !== releve.id; });
+      sauvegarderDonnees(donnees);
+      afficherHygrometries();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+  const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
+  const points = releves.map(function (r) {
+    return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
+  });
+  dessinerCourbe(document.getElementById("courbe-hygrometrie"), points, "%",
+    piece ? piece.hygrometrieCible : null);
+}
+
 // ===== Portées et chatons =====
 const formulairePortee = document.getElementById("formulaire-portee");
 
@@ -645,13 +704,48 @@ function remplirSelectMeres() {
   if (valeurActuelle) select.value = valeurActuelle;
 }
 
+function remplirSelectPeres() {
+  const select = document.getElementById("champ-portee-pere-choix");
+  const valeurActuelle = select.value;
+  select.innerHTML = "";
+  const aucun = document.createElement("option");
+  aucun.value = "";
+  aucun.textContent = "Non renseigné";
+  select.appendChild(aucun);
+  donnees.chats
+    .filter(function (c) { return c.sexe === "male" && c.statut === "reproducteur"; })
+    .forEach(function (chat) {
+      const option = document.createElement("option");
+      option.value = chat.id;
+      option.textContent = chat.nom + " (élevage)";
+      select.appendChild(option);
+    });
+  const autre = document.createElement("option");
+  autre.value = "autre";
+  autre.textContent = "Autre (saisie manuelle)";
+  select.appendChild(autre);
+  if (valeurActuelle) select.value = valeurActuelle;
+  document.getElementById("pere-autre").hidden = select.value !== "autre";
+}
+
+document.getElementById("champ-portee-pere-choix").addEventListener("change", function (evenement) {
+  document.getElementById("pere-autre").hidden = evenement.target.value !== "autre";
+});
+
 formulairePortee.addEventListener("submit", function (evenement) {
   evenement.preventDefault();
 
+  const choixPere = document.getElementById("champ-portee-pere-choix").value;
+  const pereElevage = choixPere && choixPere !== "autre"
+    ? donnees.chats.find(function (c) { return c.id === choixPere; }) : null;
   const valeurs = {
     numero: document.getElementById("champ-portee-numero").value.trim(),
     mereId: document.getElementById("champ-portee-mere").value,
-    pereNom: document.getElementById("champ-portee-pere").value.trim(),
+    pereId: pereElevage ? pereElevage.id : null,
+    pereNom: pereElevage ? pereElevage.nom
+      : document.getElementById("champ-portee-pere").value.trim(),
+    pereElevage: pereElevage ? ""
+      : document.getElementById("champ-portee-pere-elevage").value.trim(),
     dateNaissance: document.getElementById("champ-portee-naissance").value
   };
   if (!valeurs.mereId) {
@@ -725,7 +819,8 @@ function afficherPortees() {
 
     if (portee.pereNom) {
       const pere = document.createElement("p");
-      pere.textContent = "Père : " + portee.pereNom;
+      pere.textContent = "Père : " + portee.pereNom
+        + (portee.pereElevage ? " (" + portee.pereElevage + ")" : "");
       corps.appendChild(pere);
     }
 
@@ -747,7 +842,8 @@ function afficherPortees() {
       });
       texte.textContent = (chaton.nom || "Chaton " + (index + 1))
         + " — " + (chaton.sexe === "femelle" ? "femelle" : "mâle")
-        + (chaton.robe ? ", " + chaton.robe : "") + " — ";
+        + (chaton.robe ? ", " + chaton.robe : "")
+        + (chaton.collier ? ", collier " + chaton.collier : "") + " — ";
       const pastille = document.createElement("span");
       pastille.className = "pastille pastille-" + chaton.statut;
       pastille.textContent = chaton.promu ? "promu" : libelles[chaton.statut];
@@ -799,7 +895,12 @@ function afficherPortees() {
       '<input type="text" placeholder="Nom (optionnel)" class="chaton-nom"> ' +
       '<select class="chaton-sexe"><option value="femelle">Femelle</option><option value="male">Mâle</option></select> ' +
       '<input type="text" placeholder="Robe" class="chaton-robe"> ' +
+      '<label class="chaton-collier-case"><input type="checkbox" class="chaton-collier-actif"> Collier de couleur</label> ' +
+      '<input type="text" placeholder="Couleur du collier" class="chaton-collier" hidden> ' +
       '<button type="submit">Ajouter le chaton</button>';
+    formChaton.querySelector(".chaton-collier-actif").addEventListener("change", function (evenement) {
+      formChaton.querySelector(".chaton-collier").hidden = !evenement.target.checked;
+    });
     formChaton.addEventListener("submit", function (evenement) {
       evenement.preventDefault();
       portee.chatons.push({
@@ -807,6 +908,8 @@ function afficherPortees() {
         nom: formChaton.querySelector(".chaton-nom").value.trim(),
         sexe: formChaton.querySelector(".chaton-sexe").value,
         robe: formChaton.querySelector(".chaton-robe").value.trim(),
+        collier: formChaton.querySelector(".chaton-collier-actif").checked
+          ? formChaton.querySelector(".chaton-collier").value.trim() : "",
         statut: "libre"
       });
       sauvegarderDonnees(donnees);
@@ -820,9 +923,15 @@ function afficherPortees() {
     boutonModifier.addEventListener("click", function () {
       porteeEnModification = portee.id;
       remplirSelectMeres();
+      remplirSelectPeres();
       document.getElementById("champ-portee-numero").value = portee.numero || "";
       document.getElementById("champ-portee-mere").value = portee.mereId;
-      document.getElementById("champ-portee-pere").value = portee.pereNom || "";
+      document.getElementById("champ-portee-pere-choix").value =
+        portee.pereId || (portee.pereNom ? "autre" : "");
+      document.getElementById("pere-autre").hidden =
+        document.getElementById("champ-portee-pere-choix").value !== "autre";
+      document.getElementById("champ-portee-pere").value = portee.pereId ? "" : (portee.pereNom || "");
+      document.getElementById("champ-portee-pere-elevage").value = portee.pereElevage || "";
       document.getElementById("champ-portee-naissance").value = portee.dateNaissance;
       document.getElementById("titre-formulaire-portee").textContent = "Modifier la portée";
       document.getElementById("bouton-valider-portee").textContent = "Enregistrer";
@@ -1116,6 +1225,7 @@ function ouvrirFicheChaton(porteeId, chatonId) {
     ["Âge", calculerAge(portee.dateNaissance) || "inconnu"],
     ["Sexe", chaton.sexe === "femelle" ? "Femelle" : "Mâle"],
     ["Robe", chaton.robe || "non renseignée"],
+    ["Collier", chaton.collier || "aucun"],
     ["Statut", libelles[chaton.statut] || chaton.statut],
     ["Puce", chaton.puce || "non renseignée"]
   ];
@@ -1681,6 +1791,18 @@ function afficherTableauBord() {
       nbAlertes++;
     }
   });
+  donnees.pieces.forEach(function (piece) {
+    if (piece.hygrometrieCible == null) return;
+    const releves = donnees.relevesHygrometrie
+      .filter(function (r) { return r.pieceId === piece.id; })
+      .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
+    const dernier = releves[releves.length - 1];
+    if (dernier && Math.abs(dernier.valeur - piece.hygrometrieCible) >= 10) {
+      ligne(alertes, "Hygrométrie : " + piece.nom + " à " + dernier.valeur
+        + " % pour une cible de " + piece.hygrometrieCible + " %", "alerte-orange");
+      nbAlertes++;
+    }
+  });
   if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
   finaliserBloc(alertes, nbAlertes);
 
@@ -1809,6 +1931,7 @@ afficherChats();
 afficherPieces();
 afficherPortees();
 remplirSelectMeres();
+remplirSelectPeres();
 afficherCalendrier();
 remplirSelectChatsRdv();
 remplirParametres();

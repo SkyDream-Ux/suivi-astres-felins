@@ -13,6 +13,7 @@ function donneesVides() {
     pieces: [],
 
     relevesTemperature: [],
+    relevesHygrometrie: [],
 
     relevesPoids: [],
 
