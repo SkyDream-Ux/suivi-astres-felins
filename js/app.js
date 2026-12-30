@@ -310,7 +310,10 @@ function ligneRelevePoids(relevesTries, releve, apresSuppression) {
   li.appendChild(boutonSupprimer);
   return li;
 }
-function genererBilan(idAnimal, zone, jours, debut, fin) {
+const bilanCourant = { chat: null, chaton: null };
+
+function genererBilan(idAnimal, zone, jours, debut, fin, typeAnimal) {
+  bilanCourant[typeAnimal] = { jours: jours, debut: debut, fin: fin, html: "" };
   let releves = donnees.relevesPoids
     .filter(function (r) { return r.chatId === idAnimal; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -331,6 +334,8 @@ function genererBilan(idAnimal, zone, jours, debut, fin) {
   zone.hidden = false;
   if (releves.length === 0) {
     zone.innerHTML = "<h4>" + titre + "</h4><p>Aucun relevé sur la période.</p>";
+    bilanCourant[typeAnimal].html = zone.innerHTML;
+    redessinerCourbePoids(typeAnimal);
     return;
   }
   const premier = releves[0];
@@ -356,6 +361,36 @@ function genererBilan(idAnimal, zone, jours, debut, fin) {
       + "\">" + texteDifference(dif) + "</td></tr>";
   });
   zone.innerHTML = html + "</table>";
+  bilanCourant[typeAnimal].html = zone.innerHTML;
+  redessinerCourbePoids(typeAnimal);
+}
+
+function relevesDansBilan(releves, bilan) {
+  if (!bilan) return releves;
+  if (bilan.jours) {
+    const limite = new Date();
+    limite.setDate(limite.getDate() - bilan.jours);
+    const limiteIso = limite.toISOString().slice(0, 10);
+    return releves.filter(function (r) { return r.date >= limiteIso; });
+  }
+  return releves.filter(function (r) {
+    return (!bilan.debut || r.date >= bilan.debut) && (!bilan.fin || r.date <= bilan.fin);
+  });
+}
+
+function redessinerCourbePoids(typeAnimal) {
+  const idAnimal = typeAnimal === "chat" ? chatAffiche : chatonAffiche;
+  const idCanvas = typeAnimal === "chat" ? "courbe-poids" : "courbe-poids-chaton";
+  let releves = donnees.relevesPoids
+    .filter(function (r) { return r.chatId === idAnimal; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  releves = relevesDansBilan(releves, bilanCourant[typeAnimal]);
+  const canvas = document.getElementById(idCanvas);
+  canvas.hidden = releves.length < 2;
+  const points = releves.map(function (r) {
+    return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
+  });
+  dessinerCourbe(canvas, points, "g", null);
 }
 document.querySelectorAll(".filtre-bilan").forEach(function (bloc) {
   const zone = bloc.parentElement.querySelector(".bilan-poids");
@@ -364,13 +399,14 @@ document.querySelectorAll(".filtre-bilan").forEach(function (bloc) {
   }
   bloc.querySelectorAll("button[data-bilan]").forEach(function (bouton) {
     bouton.addEventListener("click", function () {
-      genererBilan(idAnimal(), zone, Number(bouton.dataset.bilan));
+      genererBilan(idAnimal(), zone, Number(bouton.dataset.bilan), null, null, bloc.dataset.animal);
     });
   });
   bloc.querySelector(".bilan-perso").addEventListener("click", function () {
     genererBilan(idAnimal(), zone, null,
       bloc.querySelector(".bilan-debut").value,
-      bloc.querySelector(".bilan-fin").value);
+      bloc.querySelector(".bilan-fin").value,
+      bloc.dataset.animal);
   });
 });
 
@@ -1779,7 +1815,9 @@ document.getElementById("bouton-pdf-fiche-chat").addEventListener("click", funct
     lignesDetails("fiche-details")
     + (chat.notes ? "<h3>Notes</h3><p>" + echapperHtml(chat.notes) + "</p>" : "")
     + "<h3>Soins</h3>" + listeSoinsHtml(chat.id)
-    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids") + relevesPoidsHtml(chat.id));
+    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids") + relevesPoidsHtml(chat.id)
+    + (bilanCourant.chat && bilanCourant.chat.html
+      ? "<h3>Bilan</h3>" + bilanCourant.chat.html : ""));
 });
 
 document.getElementById("bouton-pdf-fiche-chaton").addEventListener("click", function () {
@@ -1788,7 +1826,9 @@ document.getElementById("bouton-pdf-fiche-chaton").addEventListener("click", fun
   exporterPdf("Fiche de " + (chaton.nom || "Chaton"),
     lignesDetails("fiche-chaton-details")
     + "<h3>Soins</h3>" + listeSoinsHtml(chaton.id)
-    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids-chaton") + relevesPoidsHtml(chaton.id));
+    + "<h3>Relevés de poids</h3>" + imageCourbe("courbe-poids-chaton") + relevesPoidsHtml(chaton.id)
+    + (bilanCourant.chaton && bilanCourant.chaton.html
+      ? "<h3>Bilan</h3>" + bilanCourant.chaton.html : ""));
 });
 
 document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", function () {
