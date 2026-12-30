@@ -1803,6 +1803,8 @@ function remplirParametres() {
   document.getElementById("champ-param-veterinaire").value = p.veterinaire || "";
   document.getElementById("champ-param-veterinaire-tel").value = p.veterinaireTel || "";
   document.getElementById("champ-param-veterinaire-email").value = p.veterinaireEmail || "";
+  document.getElementById("champ-param-pesee-chaton").value = p.peseeChatonJours || "";
+  document.getElementById("champ-param-pesee-chat").value = p.peseeChatJours || "";
   appliquerParametres();
 }
 
@@ -1813,7 +1815,9 @@ document.getElementById("formulaire-parametres").addEventListener("submit", func
     contact: document.getElementById("champ-param-contact").value.trim(),
     veterinaire: document.getElementById("champ-param-veterinaire").value.trim(),
     veterinaireTel: document.getElementById("champ-param-veterinaire-tel").value.trim(),
-    veterinaireEmail: document.getElementById("champ-param-veterinaire-email").value.trim()
+    veterinaireEmail: document.getElementById("champ-param-veterinaire-email").value.trim(),
+    peseeChatonJours: Number(document.getElementById("champ-param-pesee-chaton").value) || 2,
+    peseeChatJours: Number(document.getElementById("champ-param-pesee-chat").value) || 30
   };
   sauvegarderDonnees(donnees);
   appliquerParametres();
@@ -2182,6 +2186,42 @@ function afficherTableauBord() {
         + " % pour une cible de " + piece.hygrometrieCible + " %", "alerte-orange");
       nbAlertes++;
     }
+  });
+
+  // Alertes de pesée (session 41)
+  const parametres = donnees.parametres || {};
+  const seuilChaton = parametres.peseeChatonJours || 2;
+  const seuilChat = parametres.peseeChatJours || 30;
+  function dernierePesee(idAnimal) {
+    const releves = donnees.relevesPoids
+      .filter(function (r) { return r.chatId === idAnimal; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    return releves[releves.length - 1] || null;
+  }
+  function alertePesee(idAnimal, nom, seuil) {
+    const dernier = dernierePesee(idAnimal);
+    if (!dernier) {
+      ligne(alertes, "⚖️ " + nom + " : aucune pesée enregistrée", "alerte-orange");
+      nbAlertes++;
+      return;
+    }
+    const jours = Math.round((new Date(aujourdHui) - new Date(dernier.date)) / 86400000);
+    if (jours >= seuil) {
+      ligne(alertes, "⚖️ " + nom + " : dernière pesée il y a " + jours + " jour"
+        + (jours > 1 ? "s" : ""), "alerte-orange");
+      nbAlertes++;
+    }
+  }
+  donnees.chats.forEach(function (chat) {
+    alertePesee(chat.id, chat.nom, seuilChat);
+  });
+  donnees.portees.forEach(function (portee) {
+    portee.chatons.forEach(function (chaton) {
+      if (chaton.promu || chaton.statut === "vendu") return;
+      alertePesee(chaton.id,
+        (chaton.nom || "Chaton") + " (portée de " + nomChat(portee.mereId) + ")",
+        seuilChaton);
+    });
   });
   if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
   finaliserBloc(alertes, nbAlertes);
