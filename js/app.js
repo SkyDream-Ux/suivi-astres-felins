@@ -880,7 +880,7 @@ function afficherPortees() {
       '<input type="text" placeholder="Nom (optionnel)" class="chaton-nom"> ' +
       '<select class="chaton-sexe"><option value="femelle">Femelle</option><option value="male">Mâle</option></select> ' +
       '<input type="text" placeholder="Robe" class="chaton-robe"> ' +
-      '<label class="chaton-collier-case"><input type="checkbox" class="chaton-collier-actif"> Collier de couleur</label> ' +
+      '<label class="chaton-collier-case"><input type="checkbox" class="chaton-collier-actif"> Chatons de même couleur</label> ' +
       '<input type="text" placeholder="Couleur du collier" class="chaton-collier" hidden> ' +
       '<button type="submit">Ajouter le chaton</button>';
     formChaton.querySelector(".chaton-collier-actif").addEventListener("change", function (evenement) {
