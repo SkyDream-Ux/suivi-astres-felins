@@ -2188,7 +2188,12 @@ function afficherTableauBord() {
     }
   });
 
-  // Alertes de pesée (session 41)
+  if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
+  finaliserBloc(alertes, nbAlertes);
+
+  // Alertes de pesée (session 41), bloc dédié
+  const blocPesees = bloc("⚖️ Pesées à faire", "bloc-pesees");
+  let nbPesees = 0;
   const parametres = donnees.parametres || {};
   const seuilChaton = parametres.peseeChatonJours || 2;
   const seuilChat = parametres.peseeChatJours || 30;
@@ -2201,15 +2206,15 @@ function afficherTableauBord() {
   function alertePesee(idAnimal, nom, seuil) {
     const dernier = dernierePesee(idAnimal);
     if (!dernier) {
-      ligne(alertes, "⚖️ " + nom + " : aucune pesée enregistrée", "alerte-orange");
-      nbAlertes++;
+      ligne(blocPesees, nom + " : aucune pesée enregistrée", "alerte-orange");
+      nbPesees++;
       return;
     }
     const jours = Math.round((new Date(aujourdHui) - new Date(dernier.date)) / 86400000);
     if (jours >= seuil) {
-      ligne(alertes, "⚖️ " + nom + " : dernière pesée il y a " + jours + " jour"
+      ligne(blocPesees, nom + " : dernière pesée il y a " + jours + " jour"
         + (jours > 1 ? "s" : ""), "alerte-orange");
-      nbAlertes++;
+      nbPesees++;
     }
   }
   donnees.chats.forEach(function (chat) {
@@ -2223,8 +2228,8 @@ function afficherTableauBord() {
         seuilChaton);
     });
   });
-  if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
-  finaliserBloc(alertes, nbAlertes);
+  if (nbPesees === 0) ligne(blocPesees, "Toutes les pesées sont à jour.");
+  finaliserBloc(blocPesees, nbPesees);
 
   // Aujourd'hui
   const jour = bloc("Aujourd'hui");
