@@ -1536,6 +1536,16 @@ document.getElementById("bouton-toutes-taches").addEventListener("click", functi
   afficherCalendrier();
 });
 
+document.getElementById("bouton-planifier-soin-chat").addEventListener("click", function () {
+  if (!chatAffiche) return;
+  allerEcran("ecran-calendrier");
+  const formulaire = document.getElementById("formulaire-rendez-vous");
+  formulaire.hidden = false;
+  remplirSelectChatsRdv();
+  document.getElementById("champ-rdv-chat").value = chatAffiche;
+  formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
 document.getElementById("bouton-planifier-soin-chaton").addEventListener("click", function () {
   if (!chatonAffiche) return;
   allerEcran("ecran-calendrier");

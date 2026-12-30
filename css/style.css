@@ -417,3 +417,24 @@ button:focus { outline: none; }
   margin: 6px 0 0;
 }
 .ligne-nettoyage { border-left: 6px solid #2b7cd3; padding-left: 10px; }
+
+/* ===== Grille d'actions des fiches (session 35) ===== */
+.actions-fiche {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.actions-fiche button {
+  width: 100%;
+  padding: 12px 8px;
+  font-size: 15px;
+  background: #fff4e8;
+  border: 1px solid #f0d9bd;
+  border-radius: 10px;
+  color: #d35400;
+  font-weight: bold;
+}
+@media (min-width: 900px) {
+  .actions-fiche { grid-template-columns: repeat(auto-fit, minmax(180px, 220px)); }
+}
