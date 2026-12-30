@@ -485,3 +485,22 @@ header {
   top: 0;
   z-index: 30;
 }
+
+/* ===== Différences de poids et bilans (session 39) ===== */
+.dif-prise { color: #2e9e5b; font-weight: bold; }
+.dif-perte { color: #c0392b; font-weight: bold; }
+.dif-neutre { color: #999; }
+.bilan-poids {
+  background: #fffaf3;
+  border: 1px solid #f0e2d0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 12px 0;
+}
+.bilan-poids h4 { margin: 0 0 8px; color: #d35400; }
+.bilan-poids table { border-collapse: collapse; width: 100%; }
+.bilan-poids th, .bilan-poids td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid #f0e2d0;
+}

@@ -90,6 +90,22 @@
         <button class="bouton-voir-soins" data-formulaire="soins-fiche-chat">Voir tous les soins</button>
         <ul id="soins-fiche-chat" hidden></ul>
         <h3>Relevés de poids</h3>
+        <div class="filtre-periode filtre-bilan" data-animal="chaton">
+            <button type="button" data-bilan="7">Bilan 7 jours</button>
+            <button type="button" data-bilan="30">Bilan 30 jours</button>
+            <label>Du <input type="date" class="bilan-debut"></label>
+            <label>Au <input type="date" class="bilan-fin"></label>
+            <button type="button" class="bilan-perso">Bilan personnalisé</button>
+        </div>
+        <div class="bilan-poids" hidden></div>
+        <div class="filtre-periode filtre-bilan" data-animal="chat">
+            <button type="button" data-bilan="7">Bilan 7 jours</button>
+            <button type="button" data-bilan="30">Bilan 30 jours</button>
+            <label>Du <input type="date" class="bilan-debut"></label>
+            <label>Au <input type="date" class="bilan-fin"></label>
+            <button type="button" class="bilan-perso">Bilan personnalisé</button>
+        </div>
+        <div class="bilan-poids" hidden></div>
         <canvas id="courbe-poids" width="640" height="360"></canvas>
         <p id="poids-vide">Aucun relevé pour le moment.</p>
         <ul id="liste-releves"></ul>

@@ -272,6 +272,108 @@ function ouvrirFiche(id) {
 
   allerEcran("ecran-fiche-chat");
 }
+
+// ===== Session 39 : poids, différences et bilans =====
+function formaterPoids(grammes) {
+  if (grammes >= 1000) return (grammes / 1000).toFixed(3).replace(".", ",") + " kg";
+  return grammes + " g";
+}
+function differencePoids(relevesTries, index) {
+  if (index === 0) return null;
+  return relevesTries[index].grammes - relevesTries[index - 1].grammes;
+}
+function texteDifference(dif) {
+  if (dif === null) return "—";
+  if (dif === 0) return "stable";
+  return (dif > 0 ? "+" : "−") + Math.abs(dif) + " g";
+}
+function ligneRelevePoids(relevesTries, releve, apresSuppression) {
+  const index = relevesTries.indexOf(releve);
+  const dif = differencePoids(relevesTries, index);
+  const li = document.createElement("li");
+  const texte = document.createElement("span");
+  texte.textContent = formaterDate(releve.date) + " — " + formaterPoids(releve.grammes) + " — ";
+  const spanDif = document.createElement("span");
+  spanDif.textContent = texteDifference(dif);
+  spanDif.className = dif === null || dif === 0 ? "dif-neutre" : (dif > 0 ? "dif-prise" : "dif-perte");
+  texte.appendChild(spanDif);
+  li.appendChild(texte);
+  const boutonSupprimer = document.createElement("button");
+  boutonSupprimer.textContent = "✕";
+  boutonSupprimer.className = "bouton-supprimer";
+  boutonSupprimer.title = "Supprimer";
+  boutonSupprimer.addEventListener("click", function () {
+    donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
+    sauvegarderDonnees(donnees);
+    apresSuppression();
+  });
+  li.appendChild(boutonSupprimer);
+  return li;
+}
+function genererBilan(idAnimal, zone, jours, debut, fin) {
+  let releves = donnees.relevesPoids
+    .filter(function (r) { return r.chatId === idAnimal; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  let titre;
+  if (jours) {
+    const limite = new Date();
+    limite.setDate(limite.getDate() - jours);
+    const limiteIso = limite.toISOString().slice(0, 10);
+    releves = releves.filter(function (r) { return r.date >= limiteIso; });
+    titre = "Bilan des " + jours + " derniers jours";
+  } else {
+    releves = releves.filter(function (r) {
+      return (!debut || r.date >= debut) && (!fin || r.date <= fin);
+    });
+    titre = "Bilan du " + (debut ? formaterDate(debut) : "début")
+      + " au " + (fin ? formaterDate(fin) : "aujourd'hui");
+  }
+  zone.hidden = false;
+  if (releves.length === 0) {
+    zone.innerHTML = "<h4>" + titre + "</h4><p>Aucun relevé sur la période.</p>";
+    return;
+  }
+  const premier = releves[0];
+  const dernier = releves[releves.length - 1];
+  const variation = dernier.grammes - premier.grammes;
+  const nbJours = Math.max(1, Math.round(
+    (new Date(dernier.date) - new Date(premier.date)) / 86400000));
+  const parJour = Math.round(variation / nbJours * 10) / 10;
+  let html = "<h4>" + titre + "</h4>"
+    + "<p>" + releves.length + " relevé" + (releves.length > 1 ? "s" : "")
+    + " — de " + formaterPoids(premier.grammes) + " le " + formaterDate(premier.date)
+    + " à " + formaterPoids(dernier.grammes) + " le " + formaterDate(dernier.date) + "</p>"
+    + "<p>Variation : <strong class=\""
+    + (variation > 0 ? "dif-prise" : variation < 0 ? "dif-perte" : "dif-neutre") + "\">"
+    + texteDifference(variation) + "</strong>"
+    + " (" + (parJour > 0 ? "+" : "") + String(parJour).replace(".", ",") + " g/jour en moyenne)</p>"
+    + "<table><tr><th>Date</th><th>Poids</th><th>Différence</th></tr>";
+  releves.forEach(function (r, i) {
+    const dif = differencePoids(releves, i);
+    html += "<tr><td>" + formaterDate(r.date) + "</td><td>" + formaterPoids(r.grammes)
+      + "</td><td class=\""
+      + (dif === null || dif === 0 ? "dif-neutre" : dif > 0 ? "dif-prise" : "dif-perte")
+      + "\">" + texteDifference(dif) + "</td></tr>";
+  });
+  zone.innerHTML = html + "</table>";
+}
+document.querySelectorAll(".filtre-bilan").forEach(function (bloc) {
+  const zone = bloc.parentElement.querySelector(".bilan-poids");
+  function idAnimal() {
+    return bloc.dataset.animal === "chat" ? chatAffiche : chatonAffiche;
+  }
+  bloc.querySelectorAll("button[data-bilan]").forEach(function (bouton) {
+    bouton.addEventListener("click", function () {
+      genererBilan(idAnimal(), zone, Number(bouton.dataset.bilan));
+    });
+  });
+  bloc.querySelector(".bilan-perso").addEventListener("click", function () {
+    genererBilan(idAnimal(), zone, null,
+      bloc.querySelector(".bilan-debut").value,
+      bloc.querySelector(".bilan-fin").value);
+  });
+});
+
 function relevesDuChat() {
   return donnees.relevesPoids
     .filter(function (r) { return r.chatId === chatAffiche; })
@@ -285,24 +387,8 @@ function afficherReleves() {
   document.getElementById("poids-vide").hidden = releves.length > 0;
   document.getElementById("courbe-poids").hidden = releves.length < 2;
 
-  // Historique du plus récent au plus ancien
   releves.slice().reverse().forEach(function (releve) {
-    const li = document.createElement("li");
-    const texte = document.createElement("span");
-    texte.textContent = formaterDate(releve.date) + " — " + releve.grammes + " g";
-    li.appendChild(texte);
-
-    const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "✕";
-    boutonSupprimer.className = "bouton-supprimer";
-    boutonSupprimer.title = "Supprimer";
-    boutonSupprimer.addEventListener("click", function () {
-      donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
-      sauvegarderDonnees(donnees);
-      afficherReleves();
-    });
-    li.appendChild(boutonSupprimer);
-    liste.appendChild(li);
+    liste.appendChild(ligneRelevePoids(releves, releve, afficherReleves));
   });
   const points = releves.map(function (r) {
     return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
@@ -1373,21 +1459,7 @@ function afficherRelevesChaton() {
   document.getElementById("courbe-poids-chaton").hidden = releves.length < 2;
 
   releves.slice().reverse().forEach(function (releve) {
-    const li = document.createElement("li");
-    const texte = document.createElement("span");
-    texte.textContent = formaterDate(releve.date) + " — " + releve.grammes + " g";
-    li.appendChild(texte);
-    const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "✕";
-    boutonSupprimer.className = "bouton-supprimer";
-    boutonSupprimer.title = "Supprimer";
-    boutonSupprimer.addEventListener("click", function () {
-      donnees.relevesPoids = donnees.relevesPoids.filter(function (r) { return r.id !== releve.id; });
-      sauvegarderDonnees(donnees);
-      afficherRelevesChaton();
-    });
-    li.appendChild(boutonSupprimer);
-    liste.appendChild(li);
+    liste.appendChild(ligneRelevePoids(releves, releve, afficherRelevesChaton));
   });
 
   const points = releves.map(function (r) {
@@ -1690,9 +1762,12 @@ function relevesPoidsHtml(idAnimal) {
     .filter(function (r) { return r.chatId === idAnimal; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (releves.length === 0) return "<p>Aucun relevé de poids.</p>";
-  let html = "<table><tr><th>Date</th><th>Poids</th></tr>";
-  releves.forEach(function (r) {
-    html += "<tr><td>" + formaterDate(r.date) + "</td><td>" + r.grammes + " g</td></tr>";
+  let html = "<table><tr><th>Date</th><th>Poids</th><th>Différence</th></tr>";
+  releves.forEach(function (r, i) {
+    const dif = differencePoids(releves, i);
+    html += "<tr><td>" + formaterDate(r.date) + "</td><td>" + formaterPoids(r.grammes)
+      + "</td><td style=\"color:" + (dif === null || dif === 0 ? "#888" : dif > 0 ? "#2e9e5b" : "#c0392b")
+      + "\">" + texteDifference(dif) + "</td></tr>";
   });
   return html + "</table>";
 }
