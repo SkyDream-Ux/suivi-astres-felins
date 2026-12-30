@@ -478,3 +478,10 @@ canvas { max-width: 100%; height: auto; }
   margin: 0;
   font-size: 14px;
 }
+
+/* ===== Bandeau de titre ancré (session 38) ===== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}

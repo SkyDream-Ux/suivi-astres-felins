@@ -138,7 +138,7 @@ function afficherChats() {
 
     const texte = document.createElement("button");
     texte.className = "nom-chat";
-    texte.textContent = chat.nom + " — " + chat.statut;
+    texte.textContent = (chat.sexe === "femelle" ? "♀ " : "♂ ") + chat.nom + " — " + chat.statut;
     texte.addEventListener("click", function () {
     ouvrirFiche(chat.id);
     });
@@ -237,7 +237,7 @@ function ouvrirFiche(id) {
   const details = document.getElementById("fiche-details");
   details.innerHTML = "";
   const lignes = [
-    ["Sexe", chat.sexe === "femelle" ? "Femelle" : "Mâle"],
+    ["Sexe", chat.sexe === "femelle" ? "♀ Femelle" : "♂ Mâle"],
     ["Statut", chat.statut],
     ["Robe", chat.robe || "non renseignée"],
     ["Naissance", formaterDate(chat.dateNaissance)],
@@ -948,7 +948,7 @@ function afficherPortees() {
         ouvrirFicheChaton(portee.id, chaton.id);
       });
       texte.textContent = (chaton.nom || "Chaton " + (index + 1))
-        + " — " + (chaton.sexe === "femelle" ? "femelle" : "mâle")
+        + " — " + (chaton.sexe === "femelle" ? "♀ femelle" : "♂ mâle")
         + (chaton.robe ? ", " + chaton.robe : "")
         + (chaton.collier ? ", collier " + chaton.collier : "") + " — ";
       const pastille = document.createElement("span");
@@ -1331,7 +1331,7 @@ function ouvrirFicheChaton(porteeId, chatonId) {
     ["Mère", nomChat(portee.mereId)],
     ["Naissance", formaterDate(portee.dateNaissance)],
     ["Âge", calculerAge(portee.dateNaissance) || "inconnu"],
-    ["Sexe", chaton.sexe === "femelle" ? "Femelle" : "Mâle"],
+    ["Sexe", chaton.sexe === "femelle" ? "♀ Femelle" : "♂ Mâle"],
     ["Robe", chaton.robe || "non renseignée"],
     ["Collier", chaton.collier || "aucun"],
     ["Statut", libelles[chaton.statut] || chaton.statut],
