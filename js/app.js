@@ -994,6 +994,11 @@ function afficherAgenda() {
     grille.appendChild(cellule);
   }
   zone.appendChild(grille);
+  const legende = document.createElement("p");
+  legende.className = "agenda-legende";
+  legende.textContent = "● soin   ● en retard   ● nettoyage";
+  legende.innerHTML = '<span class="agenda-point">●</span> soin &nbsp; <span class="agenda-point agenda-point-retard">●</span> en retard &nbsp; <span class="agenda-point agenda-point-nettoyage">●</span> nettoyage';
+  zone.appendChild(legende);
 }
 
 function afficherCalendrier() {
@@ -1013,6 +1018,26 @@ function afficherCalendrier() {
   const source = jourFiltre
     ? donnees.rendezVous.filter(function (r) { return r.date === jourFiltre; })
     : donnees.rendezVous;
+  if (jourFiltre) {
+    nettoyageDusLe(jourFiltre).forEach(function (tache) {
+      const piece = donnees.pieces.find(function (p) { return p.id === tache.pieceId; });
+      const li = document.createElement("li");
+      li.className = "ligne-nettoyage";
+      const texte = document.createElement("span");
+      texte.textContent = "🧹 Nettoyage — " + tache.libelle
+        + (piece ? " (" + piece.nom + ")" : "");
+      li.appendChild(texte);
+      const boutonFait = document.createElement("button");
+      boutonFait.textContent = "Fait aujourd'hui";
+      boutonFait.addEventListener("click", function () {
+        tache.derniereFois = new Date().toISOString().slice(0, 10);
+        sauvegarderDonnees(donnees);
+        afficherCalendrier();
+      });
+      li.appendChild(boutonFait);
+      liste.appendChild(li);
+    });
+  }
   const tries = source.slice().sort(function (a, b) {
     // Les non-faits d'abord, puis par date croissante
     if (a.fait !== b.fait) return a.fait ? 1 : -1;

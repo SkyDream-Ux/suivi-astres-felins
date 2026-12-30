@@ -408,3 +408,12 @@ button:focus { outline: none; }
   font-weight: bold;
   color: #d35400;
 }
+
+/* ===== Légende de l'agenda et lignes nettoyage (session 34) ===== */
+.agenda-legende {
+  text-align: center;
+  font-size: 12px;
+  color: #888;
+  margin: 6px 0 0;
+}
+.ligne-nettoyage { border-left: 6px solid #2b7cd3; padding-left: 10px; }
