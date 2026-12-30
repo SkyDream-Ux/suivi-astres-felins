@@ -302,3 +302,56 @@ button:focus { outline: none; }
   transition: max-height 0.35s ease;
 }
 .bloc-bord.repliable.ouverte .corps-bord { max-height: 2000px; }
+
+/* ===== Grand écran : navigateur et appli PC (session 32) ===== */
+@media (min-width: 900px) {
+  body { background: #fdf6ee; }
+
+  /* Le menu devient une colonne fixe à gauche, toujours visible */
+  #bouton-menu { display: none; }
+  #voile { display: none !important; }
+  #menu-lateral {
+    transform: none;
+    top: 57px;
+    width: 260px;
+    box-shadow: none;
+    border-right: 1px solid #f0e2d0;
+  }
+  #menu-lateral button:hover,
+  .lien-veterinaire:hover { background: #fff4e8; }
+
+  /* Le contenu respire, décalé du menu, largeur de lecture confortable */
+  main {
+    margin-left: 260px;
+    max-width: 980px;
+    padding: 24px 32px 48px;
+  }
+
+  /* Tableau de bord : les trois blocs côte à côte quand la place le permet */
+  #tableau-bord {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Listes en deux colonnes sur les écrans principaux */
+  #liste-chats,
+  #liste-pieces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  /* Formulaires : deux champs par ligne quand c'est large */
+  form { max-width: 720px; }
+
+  /* Survols souris, inutiles au doigt mais précieux au pointeur */
+  button:hover { filter: brightness(0.97); }
+  .bouton-supprimer:hover { background: #f8d7d7; }
+  .nom-chat:hover, .nom-piece:hover, .nom-chaton:hover, .titre-portee:hover { text-decoration: underline; }
+
+  /* Barres de défilement discrètes */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #e8cdb2; border-radius: 5px; }
+}
