@@ -456,3 +456,25 @@ button:focus { outline: none; }
 
 /* Les courbes restent dans leur cadre */
 canvas { max-width: 100%; height: auto; }
+
+/* ===== Filtre de période des relevés (session 37) ===== */
+.filtre-periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.filtre-periode button.periode-actif {
+  background: #e67e22;
+  color: white;
+  border-color: #e67e22;
+  font-weight: bold;
+}
+.filtre-periode label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}

@@ -186,6 +186,13 @@
         <dl id="fiche-piece-details"></dl>
 
         <h3>Relevés température et hygrométrie</h3>
+        <div class="filtre-periode">
+            <button type="button" data-periode="7" class="periode-actif">7 jours</button>
+            <button type="button" data-periode="30">30 jours</button>
+            <button type="button" data-periode="tout">Tout</button>
+            <label>Du <input type="date" id="periode-debut"></label>
+            <label>Au <input type="date" id="periode-fin"></label>
+        </div>
         <canvas id="courbe-temperature" width="640" height="360"></canvas>
         <p class="agenda-legende"><span class="agenda-point">●</span> température (°C) &nbsp; <span class="agenda-point agenda-point-nettoyage">●</span> hygrométrie (%)</p>
         <p id="temperature-vide">Aucun relevé pour le moment.</p>

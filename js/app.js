@@ -447,9 +447,12 @@ function dessinerCourbesPiece(canvas, pointsTemp, cibleTemp, pointsHygro, cibleH
     const amplitude = (max - min) || 1;
     min -= amplitude * 0.1;
     max += amplitude * 0.1;
-    return function (v) {
+    const y = function (v) {
       return hauteur - marge - (v - min) / (max - min) * (hauteur - marge * 2);
     };
+    y.min = min;
+    y.max = max;
+    return y;
   }
   ctx.strokeStyle = "#ccc";
   ctx.lineWidth = 1;
@@ -464,9 +467,20 @@ function dessinerCourbesPiece(canvas, pointsTemp, cibleTemp, pointsHygro, cibleH
   ctx.fillText(formaterDate(tries[0].date), marge, hauteur - marge + 32);
   const derniereDate = formaterDate(tries[tries.length - 1].date);
   ctx.fillText(derniereDate, largeur - marge - ctx.measureText(derniereDate).width, hauteur - marge + 32);
-  function tracer(points, cible, couleur) {
+  function tracer(points, cible, couleur, cote, unite) {
     if (points.length === 0) return;
     const y = echelle(points, cible);
+    ctx.fillStyle = couleur;
+    ctx.font = "bold 20px system-ui, sans-serif";
+    const etiquetteMax = Math.round(y.max * 10) / 10 + " " + unite;
+    const etiquetteMin = Math.round(y.min * 10) / 10 + " " + unite;
+    if (cote === "gauche") {
+      ctx.fillText(etiquetteMax, 2, marge / 2 + 8);
+      ctx.fillText(etiquetteMin, 2, hauteur - marge);
+    } else {
+      ctx.fillText(etiquetteMax, largeur - ctx.measureText(etiquetteMax).width - 2, marge / 2 + 8);
+      ctx.fillText(etiquetteMin, largeur - ctx.measureText(etiquetteMin).width - 2, hauteur - marge);
+    }
     if (cible !== null && cible !== undefined) {
       ctx.strokeStyle = couleur;
       ctx.globalAlpha = 0.45;
@@ -494,8 +508,8 @@ function dessinerCourbesPiece(canvas, pointsTemp, cibleTemp, pointsHygro, cibleH
       ctx.fill();
     });
   }
-  tracer(pointsTemp, cibleTemp, "#e67e22");
-  tracer(pointsHygro, cibleHygro, "#2b7cd3");
+  tracer(pointsTemp, cibleTemp, "#e67e22", "gauche", "°C");
+  tracer(pointsHygro, cibleHygro, "#2b7cd3", "droite", "%");
 }
 
 // ===== Pièces : liste et formulaire =====
@@ -670,9 +684,44 @@ document.getElementById("formulaire-temperature").addEventListener("submit", fun
   afficherHygrometries();
 });
 
+let periodeReleves = { type: "7", debut: "", fin: "" };
+
+function dansPeriode(date) {
+  if (periodeReleves.type === "tout") return true;
+  if (periodeReleves.type === "perso") {
+    if (periodeReleves.debut && date < periodeReleves.debut) return false;
+    if (periodeReleves.fin && date > periodeReleves.fin) return false;
+    return true;
+  }
+  const limite = new Date();
+  limite.setDate(limite.getDate() - Number(periodeReleves.type));
+  return date >= limite.toISOString().slice(0, 10);
+}
+
+document.querySelectorAll(".filtre-periode button").forEach(function (bouton) {
+  bouton.addEventListener("click", function () {
+    periodeReleves.type = bouton.dataset.periode;
+    document.querySelectorAll(".filtre-periode button").forEach(function (b) {
+      b.classList.toggle("periode-actif", b === bouton);
+    });
+    afficherTemperatures();
+  });
+});
+["periode-debut", "periode-fin"].forEach(function (id) {
+  document.getElementById(id).addEventListener("change", function () {
+    periodeReleves.type = "perso";
+    periodeReleves.debut = document.getElementById("periode-debut").value;
+    periodeReleves.fin = document.getElementById("periode-fin").value;
+    document.querySelectorAll(".filtre-periode button").forEach(function (b) {
+      b.classList.remove("periode-actif");
+    });
+    afficherTemperatures();
+  });
+});
+
 function afficherTemperatures() {
   const releves = donnees.relevesTemperature
-    .filter(function (r) { return r.pieceId === pieceAffichee; })
+    .filter(function (r) { return r.pieceId === pieceAffichee && dansPeriode(r.date); })
     .sort(function (a, b) {
       const cleA = a.date + " " + a.heure;
       const cleB = b.date + " " + b.heure;
@@ -716,7 +765,7 @@ function afficherTemperatures() {
     return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
   });
   const pointsHygro = donnees.relevesHygrometrie
-    .filter(function (r) { return r.pieceId === pieceAffichee; })
+    .filter(function (r) { return r.pieceId === pieceAffichee && dansPeriode(r.date); })
     .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; })
     .map(function (r) {
       return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
@@ -1671,7 +1720,7 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
   const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
   if (!piece) return;
   const releves = donnees.relevesTemperature
-    .filter(function (r) { return r.pieceId === piece.id; })
+    .filter(function (r) { return r.pieceId === piece.id && dansPeriode(r.date); })
     .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
   let htmlTemp = "<p>Aucun relevé de température.</p>";
   if (releves.length > 0) {
