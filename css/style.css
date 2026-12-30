@@ -438,3 +438,6 @@ button:focus { outline: none; }
 @media (min-width: 900px) {
   .actions-fiche { grid-template-columns: repeat(auto-fit, minmax(180px, 220px)); }
 }
+
+/* L'attribut hidden doit toujours gagner, même sur les labels de formulaire */
+[hidden] { display: none !important; }
