@@ -1628,6 +1628,8 @@ function ouvrirFicheChaton(porteeId, chatonId) {
     : "Aucun soin planifié.";
 
   document.getElementById("champ-date-poids-chaton").value = aujourdHui;
+  reinitialiserBilan("chaton");
+  remplirChoixComparaison();
   afficherRelevesChaton();
   remplirSoinsFiche("soins-fiche-chaton", chatonAffiche);
 
