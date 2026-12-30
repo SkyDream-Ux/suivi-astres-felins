@@ -232,6 +232,7 @@ function ouvrirFiche(id) {
 
   document.getElementById("fiche-nom").textContent = chat.nom;
   document.getElementById("champ-date-poids").value = new Date().toISOString().slice(0, 10);
+  remplirChoixComparaison();
   afficherReleves();
 
   const details = document.getElementById("fiche-details");
