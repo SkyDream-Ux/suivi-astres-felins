@@ -441,3 +441,15 @@ button:focus { outline: none; }
 
 /* L'attribut hidden doit toujours gagner, même sur les labels de formulaire */
 [hidden] { display: none !important; }
+
+/* Case à cocher alignée avec son libellé */
+.chaton-collier-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chaton-collier-case input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
