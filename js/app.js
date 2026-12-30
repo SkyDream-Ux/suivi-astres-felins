@@ -420,6 +420,84 @@ function dessinerCourbe(canvas, points, unite, cible) {
   });
 }
 
+
+function dessinerCourbesPiece(canvas, pointsTemp, cibleTemp, pointsHygro, cibleHygro) {
+  const ctx = canvas.getContext("2d");
+  const largeur = canvas.width;
+  const hauteur = canvas.height;
+  const marge = 60;
+  ctx.clearRect(0, 0, largeur, hauteur);
+  const tous = pointsTemp.concat(pointsHygro);
+  if (tous.length < 2) return;
+  const temps = tous.map(function (p) { return p.temps; });
+  const tempsMin = Math.min.apply(null, temps);
+  const tempsMax = Math.max.apply(null, temps);
+  function x(t) {
+    if (tempsMax === tempsMin) return largeur / 2;
+    return marge + (t - tempsMin) / (tempsMax - tempsMin) * (largeur - marge * 2);
+  }
+  function echelle(points, cible) {
+    const valeurs = points.map(function (p) { return p.valeur; });
+    let min = Math.min.apply(null, valeurs);
+    let max = Math.max.apply(null, valeurs);
+    if (cible !== null && cible !== undefined) {
+      min = Math.min(min, cible);
+      max = Math.max(max, cible);
+    }
+    const amplitude = (max - min) || 1;
+    min -= amplitude * 0.1;
+    max += amplitude * 0.1;
+    return function (v) {
+      return hauteur - marge - (v - min) / (max - min) * (hauteur - marge * 2);
+    };
+  }
+  ctx.strokeStyle = "#ccc";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(marge, marge / 2);
+  ctx.lineTo(marge, hauteur - marge);
+  ctx.lineTo(largeur - marge / 2, hauteur - marge);
+  ctx.stroke();
+  const tries = tous.slice().sort(function (a, b) { return a.temps - b.temps; });
+  ctx.fillStyle = "#666";
+  ctx.font = "22px system-ui, sans-serif";
+  ctx.fillText(formaterDate(tries[0].date), marge, hauteur - marge + 32);
+  const derniereDate = formaterDate(tries[tries.length - 1].date);
+  ctx.fillText(derniereDate, largeur - marge - ctx.measureText(derniereDate).width, hauteur - marge + 32);
+  function tracer(points, cible, couleur) {
+    if (points.length === 0) return;
+    const y = echelle(points, cible);
+    if (cible !== null && cible !== undefined) {
+      ctx.strokeStyle = couleur;
+      ctx.globalAlpha = 0.45;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(marge, y(cible));
+      ctx.lineTo(largeur - marge / 2, y(cible));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = couleur;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    points.forEach(function (point, i) {
+      const px = x(point.temps);
+      const py = y(point.valeur);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = couleur;
+    points.forEach(function (point) {
+      ctx.beginPath();
+      ctx.arc(x(point.temps), y(point.valeur), 7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+  tracer(pointsTemp, cibleTemp, "#e67e22");
+  tracer(pointsHygro, cibleHygro, "#2b7cd3");
+}
+
 // ===== Pièces : liste et formulaire =====
 const formulairePiece = document.getElementById("formulaire-piece");
 
@@ -637,30 +715,25 @@ function afficherTemperatures() {
   const points = releves.map(function (r) {
     return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
   });
-  dessinerCourbe(
+  const pointsHygro = donnees.relevesHygrometrie
+    .filter(function (r) { return r.pieceId === pieceAffichee; })
+    .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; })
+    .map(function (r) {
+      return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
+    });
+  dessinerCourbesPiece(
     document.getElementById("courbe-temperature"),
     points,
-    "°C",
-    piece ? piece.temperatureCible : null
+    piece ? piece.temperatureCible : null,
+    pointsHygro,
+    piece ? piece.hygrometrieCible : null
   );
 }
 
 
 
 function afficherHygrometries() {
-  const releves = donnees.relevesHygrometrie
-    .filter(function (r) { return r.pieceId === pieceAffichee; })
-    .sort(function (a, b) {
-      const cleA = a.date + " " + a.heure;
-      const cleB = b.date + " " + b.heure;
-      return cleA < cleB ? -1 : 1;
-    });
-  const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
-  const points = releves.map(function (r) {
-    return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
-  });
-  dessinerCourbe(document.getElementById("courbe-hygrometrie"), points, "%",
-    piece ? piece.hygrometrieCible : null);
+  afficherTemperatures();
 }
 
 // ===== Portées et chatons =====

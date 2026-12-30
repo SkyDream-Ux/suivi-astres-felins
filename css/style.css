@@ -453,3 +453,6 @@ button:focus { outline: none; }
   height: 18px;
   margin: 0;
 }
+
+/* Les courbes restent dans leur cadre */
+canvas { max-width: 100%; height: auto; }
