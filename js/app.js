@@ -609,7 +609,11 @@ function afficherTemperatures() {
   releves.slice().reverse().forEach(function (releve) {
     const li = document.createElement("li");
     const texte = document.createElement("span");
-    texte.textContent = formaterDate(releve.date) + " " + releve.heure + " — " + releve.valeur + " °C";
+    const hygro = donnees.relevesHygrometrie.find(function (r) {
+      return r.pieceId === pieceAffichee && r.date === releve.date && r.heure === releve.heure;
+    });
+    texte.textContent = formaterDate(releve.date) + " " + releve.heure + " — " + releve.valeur + " °C"
+      + (hygro ? " — " + hygro.valeur + "%" : "");
     li.appendChild(texte);
 
     const boutonSupprimer = document.createElement("button");
@@ -618,8 +622,12 @@ function afficherTemperatures() {
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
       donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.id !== releve.id; });
+      donnees.relevesHygrometrie = donnees.relevesHygrometrie.filter(function (r) {
+        return !(r.pieceId === pieceAffichee && r.date === releve.date && r.heure === releve.heure);
+      });
       sauvegarderDonnees(donnees);
       afficherTemperatures();
+      afficherHygrometries();
     });
     li.appendChild(boutonSupprimer);
     liste.appendChild(li);
@@ -647,27 +655,6 @@ function afficherHygrometries() {
       const cleB = b.date + " " + b.heure;
       return cleA < cleB ? -1 : 1;
     });
-  const liste = document.getElementById("liste-hygrometries");
-  liste.innerHTML = "";
-  document.getElementById("hygrometrie-vide").hidden = releves.length > 0;
-  document.getElementById("courbe-hygrometrie").hidden = releves.length < 2;
-  releves.slice().reverse().forEach(function (releve) {
-    const li = document.createElement("li");
-    const texte = document.createElement("span");
-    texte.textContent = formaterDate(releve.date) + " " + releve.heure + " — " + releve.valeur + " %";
-    li.appendChild(texte);
-    const boutonSupprimer = document.createElement("button");
-    boutonSupprimer.textContent = "✕";
-    boutonSupprimer.className = "bouton-supprimer";
-    boutonSupprimer.title = "Supprimer";
-    boutonSupprimer.addEventListener("click", function () {
-      donnees.relevesHygrometrie = donnees.relevesHygrometrie.filter(function (r) { return r.id !== releve.id; });
-      sauvegarderDonnees(donnees);
-      afficherHygrometries();
-    });
-    li.appendChild(boutonSupprimer);
-    liste.appendChild(li);
-  });
   const piece = donnees.pieces.find(function (p) { return p.id === pieceAffichee; });
   const points = releves.map(function (r) {
     return { temps: new Date(r.date + "T" + r.heure).getTime(), valeur: r.valeur, date: r.date };
