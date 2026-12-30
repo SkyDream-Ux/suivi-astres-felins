@@ -378,6 +378,111 @@ function relevesDansBilan(releves, bilan) {
   });
 }
 
+
+// ===== Session 40 : comparer deux courbes de poids =====
+const comparaisonCourante = { chat: "", chaton: "" };
+
+function tousLesAnimaux() {
+  const animaux = donnees.chats.map(function (c) {
+    return { id: c.id, nom: (c.sexe === "femelle" ? "♀ " : "♂ ") + c.nom };
+  });
+  donnees.portees.forEach(function (portee) {
+    portee.chatons.forEach(function (chaton) {
+      if (chaton.promu) return;
+      animaux.push({
+        id: chaton.id,
+        nom: (chaton.sexe === "femelle" ? "♀ " : "♂ ")
+          + (chaton.nom || "Chaton") + " (portée de " + nomChat(portee.mereId) + ")"
+      });
+    });
+  });
+  return animaux;
+}
+
+function remplirChoixComparaison() {
+  document.querySelectorAll(".comparaison-poids").forEach(function (bloc) {
+    const type = bloc.dataset.animal;
+    const idCourant = type === "chat" ? chatAffiche : chatonAffiche;
+    const select = bloc.querySelector(".choix-comparaison");
+    select.innerHTML = '<option value="">Aucun</option>';
+    tousLesAnimaux()
+      .filter(function (a) { return a.id !== idCourant; })
+      .forEach(function (a) {
+        const option = document.createElement("option");
+        option.value = a.id;
+        option.textContent = a.nom;
+        select.appendChild(option);
+      });
+    select.value = comparaisonCourante[type] || "";
+  });
+}
+
+document.querySelectorAll(".comparaison-poids").forEach(function (bloc) {
+  bloc.querySelector(".choix-comparaison").addEventListener("change", function (evenement) {
+    comparaisonCourante[bloc.dataset.animal] = evenement.target.value;
+    redessinerCourbePoids(bloc.dataset.animal);
+  });
+});
+
+function dessinerComparaison(canvas, series) {
+  const ctx = canvas.getContext("2d");
+  const largeur = canvas.width;
+  const hauteur = canvas.height;
+  const marge = 70;
+  ctx.clearRect(0, 0, largeur, hauteur);
+  const tous = series[0].points.concat(series[1].points);
+  if (tous.length < 2) return;
+  const temps = tous.map(function (p) { return p.temps; });
+  const valeurs = tous.map(function (p) { return p.valeur; });
+  const tempsMin = Math.min.apply(null, temps);
+  const tempsMax = Math.max.apply(null, temps);
+  let valeurMin = Math.min.apply(null, valeurs);
+  let valeurMax = Math.max.apply(null, valeurs);
+  const amplitude = (valeurMax - valeurMin) || 1;
+  valeurMin -= amplitude * 0.1;
+  valeurMax += amplitude * 0.1;
+  function x(t) {
+    if (tempsMax === tempsMin) return largeur / 2;
+    return marge + (t - tempsMin) / (tempsMax - tempsMin) * (largeur - marge * 1.4);
+  }
+  function y(v) {
+    return hauteur - marge - (v - valeurMin) / (valeurMax - valeurMin) * (hauteur - marge * 2);
+  }
+  ctx.strokeStyle = "#ccc";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(marge, marge / 2);
+  ctx.lineTo(marge, hauteur - marge);
+  ctx.lineTo(largeur - marge / 2, hauteur - marge);
+  ctx.stroke();
+  ctx.fillStyle = "#666";
+  ctx.font = "20px system-ui, sans-serif";
+  ctx.fillText(formaterPoids(Math.round(valeurMax)), 2, marge / 2 + 8);
+  ctx.fillText(formaterPoids(Math.max(0, Math.round(valeurMin))), 2, hauteur - marge);
+  const tries = tous.slice().sort(function (a, b) { return a.temps - b.temps; });
+  ctx.fillText(formaterDate(tries[0].date), marge, hauteur - marge + 32);
+  const derniereDate = formaterDate(tries[tries.length - 1].date);
+  ctx.fillText(derniereDate, largeur - marge / 2 - ctx.measureText(derniereDate).width, hauteur - marge + 32);
+  series.forEach(function (serie) {
+    if (serie.points.length === 0) return;
+    ctx.strokeStyle = serie.couleur;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    serie.points.forEach(function (point, i) {
+      const px = x(point.temps);
+      const py = y(point.valeur);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = serie.couleur;
+    serie.points.forEach(function (point) {
+      ctx.beginPath();
+      ctx.arc(x(point.temps), y(point.valeur), 7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+}
+
 function redessinerCourbePoids(typeAnimal) {
   const idAnimal = typeAnimal === "chat" ? chatAffiche : chatonAffiche;
   const idCanvas = typeAnimal === "chat" ? "courbe-poids" : "courbe-poids-chaton";
@@ -386,11 +491,38 @@ function redessinerCourbePoids(typeAnimal) {
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   releves = relevesDansBilan(releves, bilanCourant[typeAnimal]);
   const canvas = document.getElementById(idCanvas);
-  canvas.hidden = releves.length < 2;
   const points = releves.map(function (r) {
     return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
   });
-  dessinerCourbe(canvas, points, "g", null);
+  const idCompare = comparaisonCourante[typeAnimal];
+  const bloc = document.querySelector('.comparaison-poids[data-animal="' + typeAnimal + '"]');
+  const legende = bloc ? bloc.querySelector(".legende-comparaison") : null;
+  if (idCompare) {
+    let relevesCompare = donnees.relevesPoids
+      .filter(function (r) { return r.chatId === idCompare; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    relevesCompare = relevesDansBilan(relevesCompare, bilanCourant[typeAnimal]);
+    const pointsCompare = relevesCompare.map(function (r) {
+      return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
+    });
+    canvas.hidden = points.length + pointsCompare.length < 2;
+    dessinerComparaison(canvas, [
+      { points: points, couleur: "#e67e22" },
+      { points: pointsCompare, couleur: "#2b7cd3" }
+    ]);
+    if (legende) {
+      const animal = tousLesAnimaux().find(function (a) { return a.id === idCompare; });
+      legende.hidden = false;
+      legende.innerHTML = '<span class="agenda-point">●</span> '
+        + echapperHtml(nomChat(idAnimal) || "Cet animal")
+        + ' &nbsp; <span class="agenda-point agenda-point-nettoyage">●</span> '
+        + echapperHtml(animal ? animal.nom : "Comparaison");
+    }
+  } else {
+    canvas.hidden = releves.length < 2;
+    dessinerCourbe(canvas, points, "g", null);
+    if (legende) legende.hidden = true;
+  }
 }
 document.querySelectorAll(".filtre-bilan").forEach(function (bloc) {
   const zone = bloc.parentElement.querySelector(".bilan-poids");
@@ -458,6 +590,7 @@ document.getElementById("formulaire-poids").addEventListener("submit", function 
 
   sauvegarderDonnees(donnees);
   document.getElementById("champ-poids").value = "";
+  remplirChoixComparaison();
   afficherReleves();
 });
 
@@ -1521,6 +1654,7 @@ document.getElementById("formulaire-poids-chaton").addEventListener("submit", fu
   });
   sauvegarderDonnees(donnees);
   document.getElementById("champ-poids-chaton").value = "";
+  remplirChoixComparaison();
   afficherRelevesChaton();
 });
 

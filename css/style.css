@@ -504,3 +504,15 @@ header {
   padding: 4px 8px;
   border-bottom: 1px solid #f0e2d0;
 }
+
+/* ===== Comparaison de courbes de poids (session 40) ===== */
+.comparaison-poids { margin: 12px 0 4px; }
+.comparaison-poids label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.comparaison-poids select { flex: 1; max-width: 420px; }
+.legende-comparaison { text-align: left; }
