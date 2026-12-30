@@ -909,6 +909,16 @@ document.getElementById("formulaire-rendez-vous").addEventListener("submit", fun
 
 // ===== Session 33 : agenda mensuel =====
 let moisAffiche = new Date();
+let jourFiltre = null;
+
+function nettoyageDusLe(date) {
+  return donnees.tachesNettoyage.filter(function (t) {
+    if (!t.derniereFois) return false;
+    const prochaine = new Date(t.derniereFois + "T00:00:00");
+    prochaine.setDate(prochaine.getDate() + t.frequenceJours);
+    return prochaine.toISOString().slice(0, 10) === date;
+  });
+}
 moisAffiche.setDate(1);
 
 function afficherAgenda() {
@@ -959,6 +969,7 @@ function afficherAgenda() {
     const cellule = document.createElement("button");
     cellule.className = "agenda-jour";
     if (date === aujourdHui) cellule.classList.add("agenda-aujourdhui");
+    if (date === jourFiltre) cellule.classList.add("agenda-selectionne");
     const numero = document.createElement("span");
     numero.textContent = jour;
     cellule.appendChild(numero);
@@ -969,11 +980,16 @@ function afficherAgenda() {
       point.textContent = soins.length > 1 ? soins.length : "●";
       cellule.appendChild(point);
     }
+    if (nettoyageDusLe(date).length > 0) {
+      const pointNettoyage = document.createElement("span");
+      pointNettoyage.className = "agenda-point agenda-point-nettoyage";
+      pointNettoyage.textContent = "●";
+      cellule.appendChild(pointNettoyage);
+    }
     cellule.addEventListener("click", function () {
-      const formulaire = document.getElementById("formulaire-rendez-vous");
-      formulaire.hidden = false;
+      jourFiltre = date;
       document.getElementById("champ-rdv-date").value = date;
-      formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      afficherCalendrier();
     });
     grille.appendChild(cellule);
   }
@@ -988,7 +1004,16 @@ function afficherCalendrier() {
 
   const aujourdHui = new Date().toISOString().slice(0, 10);
 
-  const tries = donnees.rendezVous.slice().sort(function (a, b) {
+  const bandeau = document.getElementById("filtre-jour");
+  bandeau.hidden = !jourFiltre;
+  if (jourFiltre) {
+    document.getElementById("filtre-jour-texte").textContent =
+      "Tâches du " + formaterDate(jourFiltre);
+  }
+  const source = jourFiltre
+    ? donnees.rendezVous.filter(function (r) { return r.date === jourFiltre; })
+    : donnees.rendezVous;
+  const tries = source.slice().sort(function (a, b) {
     // Les non-faits d'abord, puis par date croissante
     if (a.fait !== b.fait) return a.fait ? 1 : -1;
     return a.date < b.date ? -1 : 1;
@@ -1481,6 +1506,11 @@ document.getElementById("bouton-pdf-fiche-piece").addEventListener("click", func
 
 
 // ===== Session 23 : planifier un soin et promotion du chaton gardé =====
+document.getElementById("bouton-toutes-taches").addEventListener("click", function () {
+  jourFiltre = null;
+  afficherCalendrier();
+});
+
 document.getElementById("bouton-planifier-soin-chaton").addEventListener("click", function () {
   if (!chatonAffiche) return;
   allerEcran("ecran-calendrier");

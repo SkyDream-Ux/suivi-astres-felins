@@ -392,3 +392,19 @@ button:focus { outline: none; }
 }
 .agenda-point { font-size: 10px; color: #e67e22; line-height: 1; }
 .agenda-point-retard { color: #c0392b; font-weight: bold; }
+
+/* ===== Filtre par jour et nettoyage dans l'agenda (session 34) ===== */
+.agenda-selectionne { background: #fff4e8; }
+.agenda-point-nettoyage { color: #2b7cd3; }
+#filtre-jour {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff4e8;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-weight: bold;
+  color: #d35400;
+}
