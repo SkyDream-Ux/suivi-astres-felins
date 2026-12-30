@@ -232,6 +232,7 @@ function ouvrirFiche(id) {
 
   document.getElementById("fiche-nom").textContent = chat.nom;
   document.getElementById("champ-date-poids").value = new Date().toISOString().slice(0, 10);
+  reinitialiserBilan("chat");
   remplirChoixComparaison();
   afficherReleves();
 
@@ -364,6 +365,20 @@ function genererBilan(idAnimal, zone, jours, debut, fin, typeAnimal) {
   zone.innerHTML = html + "</table>";
   bilanCourant[typeAnimal].html = zone.innerHTML;
   redessinerCourbePoids(typeAnimal);
+}
+
+
+function reinitialiserBilan(typeAnimal) {
+  bilanCourant[typeAnimal] = null;
+  comparaisonCourante[typeAnimal] = "";
+  const bloc = document.querySelector('.filtre-bilan[data-animal="' + typeAnimal + '"]');
+  if (bloc) {
+    const zone = bloc.parentElement.querySelector(".bilan-poids");
+    zone.hidden = true;
+    zone.innerHTML = "";
+    bloc.querySelector(".bilan-debut").value = "";
+    bloc.querySelector(".bilan-fin").value = "";
+  }
 }
 
 function relevesDansBilan(releves, bilan) {
@@ -1655,6 +1670,7 @@ document.getElementById("formulaire-poids-chaton").addEventListener("submit", fu
   });
   sauvegarderDonnees(donnees);
   document.getElementById("champ-poids-chaton").value = "";
+  reinitialiserBilan("chaton");
   remplirChoixComparaison();
   afficherRelevesChaton();
 });
