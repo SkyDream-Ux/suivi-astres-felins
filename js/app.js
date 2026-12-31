@@ -2294,7 +2294,7 @@ function afficherRegistre() {
       formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     li.appendChild(boutonModifierMouvement);
-    if (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")) {
+    if ((!m.tiers || !m.adresse) && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")) {
       const boutonCompleter = document.createElement("button");
       boutonCompleter.textContent = "Compléter";
       boutonCompleter.addEventListener("click", function () {
@@ -2502,7 +2502,7 @@ function afficherTableauBord() {
 
   (donnees.registre || []).forEach(function (m) {
     const jours = Math.round((new Date(aujourdHui) - new Date(m.date)) / 86400000);
-    if (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
+    if ((!m.tiers || !m.adresse) && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
         && jours >= 0) {
       const p = ligne(alertes, "", "alerte-orange");
       const lien = document.createElement("button");
