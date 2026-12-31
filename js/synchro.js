@@ -67,6 +67,11 @@ function chargerBibliothequeGoogle() {
 }
 
 function demanderJetonGoogle(interactif) {
+  const etat = etatSynchro();
+  if (!interactif && etat.jeton && etat.jetonExpireLe > Date.now()) {
+    jetonGoogle = etat.jeton;
+    return Promise.resolve(jetonGoogle);
+  }
   return chargerBibliothequeGoogle().then(function () {
     return new Promise(function (resoudre, rejeter) {
       if (!clientJetonGoogle) {
@@ -80,6 +85,10 @@ function demanderJetonGoogle(interactif) {
       clientJetonGoogle.callback = function (reponse) {
         if (reponse && reponse.access_token) {
           jetonGoogle = reponse.access_token;
+          enregistrerEtatSynchro({
+            jeton: jetonGoogle,
+            jetonExpireLe: Date.now() + ((reponse.expires_in || 3600) - 120) * 1000
+          });
           resoudre(jetonGoogle);
         } else {
           rejeter(new Error("refus"));
@@ -240,6 +249,7 @@ function recupererSauvegardeDrive() {
 
 function planifierSynchro() {
   if (!etatSynchro().connecte) return;
+  if (!etatSynchro().jeton || etatSynchro().jetonExpireLe <= Date.now()) return;
   if (minuteurSynchro) clearTimeout(minuteurSynchro);
   minuteurSynchro = setTimeout(function () {
     envoyerSauvegardeDrive();
@@ -276,6 +286,8 @@ document.getElementById("bouton-synchro-google").addEventListener("click", funct
 });
 
 afficherEtatSynchro();
-if (etatSynchro().connecte) {
+if (etatSynchro().connecte
+    && etatSynchro().jeton
+    && etatSynchro().jetonExpireLe > Date.now()) {
   recupererSauvegardeDrive();
 }
