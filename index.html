@@ -90,6 +90,8 @@
         <button class="bouton-voir-soins" data-formulaire="soins-fiche-chat">Voir tous les soins</button>
         <ul id="soins-fiche-chat" hidden></ul>
         <h3>Relevés de poids</h3>
+        <button type="button" class="bouton-bilan" data-animal="chat">📊 Générer un bilan</button>
+        <div class="zone-bilan" data-animal="chat">
         <div class="filtre-periode filtre-bilan" data-animal="chat">
             <button type="button" data-bilan="7">Bilan 7 jours</button>
             <button type="button" data-bilan="30">Bilan 30 jours</button>
@@ -103,6 +105,7 @@
             <select class="choix-comparaison"><option value="">Aucun</option></select>
             </label>
             <p class="agenda-legende legende-comparaison" hidden></p>
+        </div>
         </div>
         <canvas id="courbe-poids" width="640" height="360"></canvas>
         <p id="poids-vide">Aucun relevé pour le moment.</p>
@@ -293,6 +296,8 @@
         <button class="bouton-voir-soins" data-formulaire="soins-fiche-chaton">Voir tous les soins</button>
         <ul id="soins-fiche-chaton" hidden></ul>
         <h3>Relevés de poids</h3>
+        <button type="button" class="bouton-bilan" data-animal="chaton">📊 Générer un bilan</button>
+        <div class="zone-bilan" data-animal="chaton">
         <div class="filtre-periode filtre-bilan" data-animal="chaton">
             <button type="button" data-bilan="7">Bilan 7 jours</button>
             <button type="button" data-bilan="30">Bilan 30 jours</button>
@@ -306,6 +311,7 @@
             <select class="choix-comparaison"><option value="">Aucun</option></select>
             </label>
             <p class="agenda-legende legende-comparaison" hidden></p>
+        </div>
         </div>
         <canvas id="courbe-poids-chaton" width="640" height="360"></canvas>
         <p id="poids-chaton-vide">Aucun relevé pour le moment.</p>

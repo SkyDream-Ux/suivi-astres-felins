@@ -368,9 +368,18 @@ function genererBilan(idAnimal, zone, jours, debut, fin, typeAnimal) {
 }
 
 
+document.querySelectorAll(".bouton-bilan").forEach(function (bouton) {
+  bouton.addEventListener("click", function () {
+    const zone = document.querySelector('.zone-bilan[data-animal="' + bouton.dataset.animal + '"]');
+    zone.classList.toggle("ouverte");
+  });
+});
+
 function reinitialiserBilan(typeAnimal) {
   bilanCourant[typeAnimal] = null;
   comparaisonCourante[typeAnimal] = "";
+  const zoneBilan = document.querySelector('.zone-bilan[data-animal="' + typeAnimal + '"]');
+  if (zoneBilan) zoneBilan.classList.remove("ouverte");
   const bloc = document.querySelector('.filtre-bilan[data-animal="' + typeAnimal + '"]');
   if (bloc) {
     const zone = bloc.parentElement.querySelector(".bilan-poids");

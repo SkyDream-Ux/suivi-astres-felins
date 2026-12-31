@@ -516,3 +516,61 @@ header {
 }
 .comparaison-poids select { flex: 1; max-width: 420px; }
 .legende-comparaison { text-align: left; }
+
+/* ===== Zone bilan repliable (session 42) ===== */
+.bouton-bilan {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  background: #fff4e8;
+  border: 1px solid #f0d9bd;
+  border-radius: 10px;
+  color: #d35400;
+  font-weight: bold;
+  font-size: 15px;
+}
+.zone-bilan {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+.zone-bilan.ouverte { max-height: 1400px; }
+.zone-bilan .filtre-bilan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+.zone-bilan .filtre-bilan button {
+  padding: 12px;
+  background: #fff4e8;
+  border: 1px solid #f0d9bd;
+  border-radius: 10px;
+  color: #d35400;
+  font-weight: bold;
+}
+.zone-bilan .filtre-bilan label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+.zone-bilan .filtre-bilan input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #f0d9bd;
+  border-radius: 10px;
+  background: white;
+}
+.zone-bilan .bilan-perso { grid-column: 1 / -1; }
+.comparaison-poids select {
+  padding: 10px;
+  border: 1px solid #f0d9bd;
+  border-radius: 10px;
+  background: #fff4e8;
+  color: #d35400;
+  font-weight: bold;
+}
