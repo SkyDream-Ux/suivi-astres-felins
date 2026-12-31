@@ -260,8 +260,8 @@ function ouvrirFiche(id) {
   });
 
   const aujourdHui = new Date().toISOString().slice(0, 10);
-  const prochains = donnees.rendezVous
-    .filter(function (r) { return !r.fait && (r.chatId === id || r.chatId === null); })
+  const prochains = soinsPourAnimal(id)
+    .filter(function (r) { return !r.fait; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   const prochain = prochains[0];
   document.getElementById("fiche-prochain-rdv").textContent = prochain
@@ -1653,8 +1653,8 @@ function ouvrirFicheChaton(porteeId, chatonId) {
   });
 
   const aujourdHui = new Date().toISOString().slice(0, 10);
-  const prochains = donnees.rendezVous
-    .filter(function (r) { return !r.fait && (r.chatId === chaton.id || r.chatId === null); })
+  const prochains = soinsPourAnimal(chaton.id)
+    .filter(function (r) { return !r.fait; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   const prochain = prochains[0];
   document.getElementById("fiche-chaton-prochain-rdv").textContent = prochain
@@ -1714,11 +1714,25 @@ document.getElementById("formulaire-poids-chaton").addEventListener("submit", fu
 
 
 // ===== Session 18 : soins repliables, nettoyage, recherche, sauvegarde, PDF, paramètres =====
+
+function soinsPourAnimal(idAnimal) {
+  let exclureTous = false;
+  donnees.portees.forEach(function (portee) {
+    portee.chatons.forEach(function (chaton) {
+      if (chaton.id === idAnimal && (chaton.promu || chaton.statut === "vendu" || chaton.statut === "reserve")) {
+        exclureTous = true;
+      }
+    });
+  });
+  return donnees.rendezVous.filter(function (r) {
+    return r.chatId === idAnimal || (r.chatId === null && !exclureTous);
+  });
+}
+
 function remplirSoinsFiche(idListe, idAnimal) {
   const liste = document.getElementById(idListe);
   liste.innerHTML = "";
-  const soins = donnees.rendezVous
-    .filter(function (r) { return r.chatId === idAnimal || r.chatId === null; })
+  const soins = soinsPourAnimal(idAnimal)
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (soins.length === 0) {
     const li = document.createElement("li");
@@ -1972,8 +1986,7 @@ function lignesDetails(idDl) {
 }
 
 function listeSoinsHtml(idAnimal) {
-  const soins = donnees.rendezVous
-    .filter(function (r) { return r.chatId === idAnimal || r.chatId === null; })
+  const soins = soinsPourAnimal(idAnimal)
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   if (soins.length === 0) return "<p>Aucun soin enregistré.</p>";
   let html = "<ul>";
@@ -2090,7 +2103,19 @@ document.getElementById("bouton-promouvoir-chaton").addEventListener("click", fu
   const chaton = trouverChaton();
   if (!portee || !chaton) return;
   if (chaton.promu) { alert("Ce chaton est déjà promu."); return; }
-  const statut = chaton.sexe === "femelle" ? "reproductrice" : "reproducteur";
+  if (chaton.statut !== "garde") {
+    alert("Pour promouvoir un chaton, son statut doit être « gardé par l'élevage ».");
+    return;
+  }
+  const statutRepro = chaton.sexe === "femelle" ? "reproductrice" : "reproducteur";
+  const choix = prompt("Promouvoir " + (chaton.nom || "ce chaton") + " en :\n"
+    + "1 = " + statutRepro + "\n2 = compagnie\n\nTape 1 ou 2 :", "1");
+  if (choix === null) return;
+  if (choix.trim() !== "1" && choix.trim() !== "2") {
+    alert("Choix non reconnu, promotion annulée.");
+    return;
+  }
+  const statut = choix.trim() === "2" ? "compagnie" : statutRepro;
   if (!confirm("Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
     + " ? Il restera visible, grisé, dans sa portée.")) return;
   donnees.chats.push({
