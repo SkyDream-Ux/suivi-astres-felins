@@ -574,3 +574,16 @@ header {
   color: #d35400;
   font-weight: bold;
 }
+
+/* ===== Liens de pesée du tableau de bord (session 44) ===== */
+.lien-pesee {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

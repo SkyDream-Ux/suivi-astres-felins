@@ -2263,29 +2263,38 @@ function afficherTableauBord() {
       .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     return releves[releves.length - 1] || null;
   }
-  function alertePesee(idAnimal, nom, seuil) {
+  function alertePesee(idAnimal, nom, seuil, ouvrir) {
     const dernier = dernierePesee(idAnimal);
+    let texte = null;
     if (!dernier) {
-      ligne(blocPesees, nom + " : aucune pesée enregistrée", "alerte-orange");
-      nbPesees++;
-      return;
+      texte = nom + " : aucune pesée enregistrée";
+    } else {
+      const jours = Math.round((new Date(aujourdHui) - new Date(dernier.date)) / 86400000);
+      if (jours >= seuil) {
+        texte = nom + " : dernière pesée il y a " + jours + " jour" + (jours > 1 ? "s" : "");
+      }
     }
-    const jours = Math.round((new Date(aujourdHui) - new Date(dernier.date)) / 86400000);
-    if (jours >= seuil) {
-      ligne(blocPesees, nom + " : dernière pesée il y a " + jours + " jour"
-        + (jours > 1 ? "s" : ""), "alerte-orange");
-      nbPesees++;
-    }
+    if (!texte) return;
+    const p = ligne(blocPesees, "", "alerte-orange");
+    const lien = document.createElement("button");
+    lien.type = "button";
+    lien.className = "lien-pesee";
+    lien.textContent = texte + " ›";
+    lien.title = "Ouvrir la fiche pour peser";
+    lien.addEventListener("click", ouvrir);
+    p.appendChild(lien);
+    nbPesees++;
   }
   donnees.chats.forEach(function (chat) {
-    alertePesee(chat.id, chat.nom, seuilChat);
+    alertePesee(chat.id, chat.nom, seuilChat, function () { ouvrirFiche(chat.id); });
   });
   donnees.portees.forEach(function (portee) {
     portee.chatons.forEach(function (chaton) {
       if (chaton.promu || chaton.statut === "vendu") return;
       alertePesee(chaton.id,
         (chaton.nom || "Chaton") + " (portée de " + nomChat(portee.mereId) + ")",
-        seuilChaton);
+        seuilChaton,
+        function () { ouvrirFicheChaton(portee.id, chaton.id); });
     });
   });
   if (nbPesees === 0) ligne(blocPesees, "Toutes les pesées sont à jour.");
