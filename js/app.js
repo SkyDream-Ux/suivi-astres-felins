@@ -70,6 +70,7 @@ function montrerEcran(idEcran) {
   if (idEcran === "ecran-accueil") afficherTableauBord();
   if (idEcran === "ecran-registre") afficherRegistre();
   if (idEcran === "ecran-archive") afficherArchive();
+  if (idEcran === "ecran-sanitaire") afficherSanitaire();
   ecranCourant = idEcran;
 }
 
@@ -1666,6 +1667,25 @@ function afficherCalendrier() {
     boutonFait.addEventListener("click", function () {
       rdv.fait = !rdv.fait;
       sauvegarderDonnees(donnees);
+      if (rdv.fait) {
+        const typesSanitaire = {
+          "Vaccin": "vaccin", "Vermifuge": "vermifuge",
+          "Antiparasitaire": "antiparasitaire",
+          "Rendez-vous véto": "visite-veto", "Soin": "soin"
+        };
+        const description = rdv.chatId ? descriptionAnimalRegistre(rdv.chatId) : null;
+        ajouterEvenementSanitaire({
+          date: rdv.date,
+          type: typesSanitaire[rdv.type] || "autre",
+          animalId: rdv.chatId || "",
+          nom: rdv.chatId ? nomChat(rdv.chatId) : "Tous les chats",
+          sexe: description ? description.sexe : "",
+          robe: description ? description.robe : "",
+          puce: description ? description.puce : "",
+          naissance: description ? description.naissance : "",
+          details: rdv.motif || ""
+        });
+      }
       afficherCalendrier();
     });
     li.appendChild(boutonFait);
@@ -2236,6 +2256,142 @@ document.getElementById("bouton-puce-chaton").addEventListener("click", function
 
 
 
+
+
+// ===== Session 48 : registre de suivi sanitaire =====
+const LIBELLES_SANITAIRE = {
+  "etat-entree": "État général à l'entrée",
+  "etat-sortie": "État général à la sortie",
+  soin: "Soin / traitement",
+  "visite-veto": "Visite vétérinaire",
+  "visite-sanitaire": "Visite du vétérinaire sanitaire",
+  vaccin: "Vaccin", vermifuge: "Vermifuge",
+  antiparasitaire: "Antiparasitaire",
+  chirurgie: "Chirurgie", isolement: "Isolement sanitaire",
+  maladie: "Maladie / suspicion",
+  certificat: "Certificat vétérinaire",
+  deces: "Décès", autre: "Autre"
+};
+let evenementSanitaireEnModification = null;
+
+function ajouterEvenementSanitaire(evenement) {
+  if (!donnees.sanitaire) donnees.sanitaire = [];
+  donnees.sanitaire.push(Object.assign({ id: nouvelId("sanitaire") }, evenement));
+  sauvegarderDonnees(donnees);
+  afficherSanitaire();
+}
+
+function ouvrirFormulaireSanitaire(e) {
+  evenementSanitaireEnModification = e.id;
+  document.getElementById("champ-sanitaire-date").value = e.date;
+  document.getElementById("champ-sanitaire-type").value = e.type;
+  document.getElementById("champ-sanitaire-animal").value = e.animalId || "";
+  document.getElementById("champ-sanitaire-nom").value = e.animalId ? "" : e.nom;
+  document.getElementById("champ-sanitaire-details").value = e.details || "";
+  const formulaire = document.getElementById("formulaire-sanitaire");
+  formulaire.hidden = false;
+  formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function afficherSanitaire() {
+  const liste = document.getElementById("liste-sanitaire");
+  if (!liste) return;
+  liste.innerHTML = "";
+  const evenements = (donnees.sanitaire || []).slice()
+    .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  document.getElementById("sanitaire-vide").hidden = evenements.length > 0;
+  evenements.forEach(function (e) {
+    const li = document.createElement("li");
+    li.className = "ligne-registre";
+    const texte = document.createElement("span");
+    texte.textContent = formaterDate(e.date) + " — "
+      + (LIBELLES_SANITAIRE[e.type] || e.type)
+      + " — " + e.nom
+      + (e.details ? " — " + e.details : "");
+    li.appendChild(texte);
+    const boutonModifier = document.createElement("button");
+    boutonModifier.textContent = "✏️";
+    boutonModifier.title = "Modifier";
+    boutonModifier.addEventListener("click", function () {
+      ouvrirFormulaireSanitaire(e);
+    });
+    li.appendChild(boutonModifier);
+    const boutonSupprimer = document.createElement("button");
+    boutonSupprimer.textContent = "✕";
+    boutonSupprimer.className = "bouton-supprimer";
+    boutonSupprimer.title = "Supprimer";
+    boutonSupprimer.addEventListener("click", function () {
+      if (!confirm("Supprimer cet événement du registre sanitaire ?")) return;
+      donnees.sanitaire = donnees.sanitaire.filter(function (x) { return x.id !== e.id; });
+      sauvegarderDonnees(donnees);
+      afficherSanitaire();
+    });
+    li.appendChild(boutonSupprimer);
+    liste.appendChild(li);
+  });
+  const select = document.getElementById("champ-sanitaire-animal");
+  select.innerHTML = '<option value="">Animal absent de la liste</option>';
+  tousLesAnimaux().forEach(function (a) {
+    const option = document.createElement("option");
+    option.value = a.id;
+    option.textContent = a.nom;
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("formulaire-sanitaire").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  const idAnimal = document.getElementById("champ-sanitaire-animal").value;
+  const description = idAnimal ? descriptionAnimalRegistre(idAnimal) : null;
+  const nom = description ? description.nom
+    : document.getElementById("champ-sanitaire-nom").value.trim();
+  if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  const valeurs = {
+    date: document.getElementById("champ-sanitaire-date").value,
+    type: document.getElementById("champ-sanitaire-type").value,
+    animalId: idAnimal || "",
+    nom: nom,
+    sexe: description ? description.sexe : "",
+    robe: description ? description.robe : "",
+    puce: description ? description.puce : "",
+    naissance: description ? description.naissance : "",
+    details: document.getElementById("champ-sanitaire-details").value.trim()
+  };
+  if (evenementSanitaireEnModification) {
+    const e = (donnees.sanitaire || []).find(function (x) {
+      return x.id === evenementSanitaireEnModification;
+    });
+    if (e) Object.assign(e, valeurs);
+    evenementSanitaireEnModification = null;
+    sauvegarderDonnees(donnees);
+    afficherSanitaire();
+  } else {
+    ajouterEvenementSanitaire(valeurs);
+  }
+  evenement.target.reset();
+  evenement.target.hidden = true;
+});
+
+document.getElementById("bouton-pdf-sanitaire").addEventListener("click", function () {
+  const evenements = (donnees.sanitaire || []).slice()
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  let html = "<p>Registre de suivi sanitaire et de santé des animaux, édité le "
+    + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
+    + "<table><tr><th>Date</th><th>Événement</th><th>Animal</th>"
+    + "<th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
+    + "<th>Détails</th></tr>";
+  evenements.forEach(function (e) {
+    html += "<tr><td>" + formaterDate(e.date) + "</td>"
+      + "<td>" + echapperHtml(LIBELLES_SANITAIRE[e.type] || e.type) + "</td>"
+      + "<td>Chat — " + echapperHtml(e.nom) + "</td>"
+      + "<td>" + (e.sexe === "femelle" ? "♀" : e.sexe === "male" ? "♂" : "") + "</td>"
+      + "<td>" + echapperHtml(e.robe || "") + "</td>"
+      + "<td>" + echapperHtml(e.puce || "non renseignée") + "</td>"
+      + "<td>" + (e.naissance ? formaterDate(e.naissance) : "") + "</td>"
+      + "<td>" + echapperHtml(e.details || "") + "</td></tr>";
+  });
+  exporterPdf("Registre de suivi sanitaire", html + "</table>", true);
+});
 
 // ===== Session 47 : archivage des chats =====
 function chatsActifs() {
