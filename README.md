@@ -7,6 +7,8 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - Suivre les portées : naissance, chatons, réservations, départs
 - Ne pas rater les rendez-vous vétérinaires et les rappels
 - Suivre l'état des pièces de l'élevage (planning de nettoyage, température, ..)
+- Tenir les registres réglementaires : entrées et sorties, suivi sanitaire
+- Partager les mêmes données entre les téléphones de l'élevage
 
 ## Fonctionnalités
 - [X] Liste des chats avec fiche détaillée
@@ -16,16 +18,19 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Déclarer une portée avec numéro manuel
 - [X] Statuts des chatons en couleur : libre, réservé, vendu, gardé par l'élevage
 - [X] Fiche par chaton : identité, soins, relevés de poids et courbe
-- [X] Promotion d'un chaton gardé en reproducteur, grisé dans sa portée
+- [X] Promotion d'un chaton gardé, en reproducteur ou en compagnie, grisé dans sa portée
+- [X] Statut compagnie dans la création d'un chat
 - [X] Rendez-vous véto avec dates et rappels
 - [X] Calendrier des soins : chats et chatons, en retard, aujourd'hui, faits
-- [X] Planifier un soin depuis la fiche d'un chaton
+- [X] Planifier un soin depuis la fiche d'un chat ou d'un chaton
 - [X] Soins en listes repliables dans les fiches
+- [X] Les chatons vendus, réservés ou promus ne reçoivent plus les soins « tous les chats »
 - [X] Relevé pondéral par chaton / chat (courbe)
 - [X] Relevé des températures par pièce (courbe, cible)
 - [X] Planning de nettoyage par pièce
 - [X] Exports PDF : listes et fiches chats, chatons, pièces, courbes comprises
 - [X] Recherche dans les chats, portées et pièces
+- [X] Filtre Femelles / Mâles sur la page des chats
 - [X] Sauvegarde et restauration des données (JSON)
 - [X] Paramètres de l'élevage : nom, contact, vétérinaire avec appel et e-mail depuis le menu
 - [X] Tableau de bord en accueil : alertes, aujourd'hui, chiffres clés
@@ -43,15 +48,27 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Icônes mâle et femelle, bandeau de titre ancré
 - [X] Échelles des deux côtés sur le graphique température-hygrométrie, filtre de période 7 jours, 30 jours, tout ou personnalisée
 - [X] Différences entre relevés de poids, bilans 7 jours, 30 jours ou personnalisé, affichage en kg au-delà de 999 g
-- [X] Comparaison de deux courbes de poids sur le même graphique
-- [X] Alertes de pesée réglables, bloc « Pesées à faire » dans le tableau de bord
+- [X] Comparaison de deux courbes de poids en mode âge, jours depuis la naissance
+- [X] Bilans et comparaison dans une zone repliable « Générer un bilan »
+- [X] Alertes de pesée réglables, bloc « Pesées à faire » dans le tableau de bord, lignes cliquables vers la fiche
+- [X] Registre des entrées et sorties : naissances et ventes automatiques, mouvements manuels, alerte si coordonnées du tiers incomplètes, export PDF paysage
+- [X] Archivage d'un chat depuis sa fiche : décès, vente ou don, écran Archive, désarchivage possible
+- [X] Registre de suivi sanitaire : événements manuels, soins marqués faits au calendrier entrés automatiquement, export PDF paysage
+- [X] Synchronisation Google Drive : sauvegarde automatique dans un dossier dédié, récupération de la version la plus récente à l'ouverture, renouvellement silencieux du jeton, alerte au tableau de bord si une reconnexion est nécessaire
 
 ## Refonte UX
 - [X] Menu hamburger latéral avec animation glisser
 - [X] Formulaires cachés, ouverts par un bouton à côté du titre
 - [X] Ajout de chaton repliable dans chaque portée
 
+## Organisation du code
+- `main` : version stable, publiée sur GitHub Pages, utilisée au quotidien
+- `dev` : développement, testé en local après `git pull`, fusionné dans `main` après validation
+- Les données vivent sur l'appareil et, si la synchronisation est connectée, dans le dossier « Suivi Astres Félins - sauvegarde » du Google Drive de l'élevage
+
 ## Idées pour la suite
 - [ ] Historique des soins par animal en PDF (à donner au vétérinaire ou à l'adoptant)
-- [ ] Synchronisation entre téléphones
+- [ ] Suivi des chaleurs et saillies, date de mise bas estimée
+- [ ] Photos des chats et chatons dans les fiches
+- [X] Synchronisation entre téléphones
 - [X] Afficher un réel agenda dans le calendrier ?
