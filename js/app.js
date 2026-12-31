@@ -1556,6 +1556,7 @@ function afficherCalendrier() {
         tache.derniereFois = new Date().toISOString().slice(0, 10);
         sauvegarderDonnees(donnees);
         afficherCalendrier();
+        afficherTableauBord();
       });
       li.appendChild(boutonFait);
       liste.appendChild(li);
@@ -1790,6 +1791,7 @@ function afficherNettoyage() {
       tache.derniereFois = new Date().toISOString().slice(0, 10);
       sauvegarderDonnees(donnees);
       afficherNettoyage();
+      afficherTableauBord();
     });
     li.appendChild(boutonFait);
     const boutonSupprimer = document.createElement("button");
@@ -2212,7 +2214,8 @@ function afficherTableauBord() {
   donnees.tachesNettoyage.forEach(function (t) {
     const piece = donnees.pieces.find(function (p) { return p.id === t.pieceId; });
     let due = !t.derniereFois;
-    if (t.derniereFois) {
+    if (t.derniereFois === aujourdHui) due = false;
+    else if (t.derniereFois) {
       const prochaine = new Date(t.derniereFois + "T00:00:00");
       prochaine.setDate(prochaine.getDate() + t.frequenceJours);
       due = prochaine.toISOString().slice(0, 10) < aujourdHui;
@@ -2311,7 +2314,7 @@ function afficherTableauBord() {
       nbJour++;
     });
   donnees.tachesNettoyage.forEach(function (t) {
-    if (!t.derniereFois) return;
+    if (!t.derniereFois || t.derniereFois === aujourdHui) return;
     const prochaine = new Date(t.derniereFois + "T00:00:00");
     prochaine.setDate(prochaine.getDate() + t.frequenceJours);
     if (prochaine.toISOString().slice(0, 10) === aujourdHui) {
