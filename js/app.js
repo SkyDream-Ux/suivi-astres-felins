@@ -440,6 +440,30 @@ document.querySelectorAll(".comparaison-poids").forEach(function (bloc) {
   });
 });
 
+
+function dateNaissanceAnimal(idAnimal) {
+  const chat = donnees.chats.find(function (c) { return c.id === idAnimal; });
+  if (chat) return chat.dateNaissance || null;
+  for (const portee of donnees.portees) {
+    if (portee.chatons.some(function (c) { return c.id === idAnimal; })) {
+      return portee.dateNaissance || null;
+    }
+  }
+  return null;
+}
+
+function pointsEnAge(releves, naissance) {
+  return releves
+    .map(function (r) {
+      return {
+        temps: Math.round((new Date(r.date) - new Date(naissance)) / 86400000),
+        valeur: r.grammes,
+        date: r.date
+      };
+    })
+    .filter(function (p) { return p.temps >= 0; });
+}
+
 function dessinerComparaison(canvas, series) {
   const ctx = canvas.getContext("2d");
   const largeur = canvas.width;
@@ -476,9 +500,9 @@ function dessinerComparaison(canvas, series) {
   ctx.fillText(formaterPoids(Math.round(valeurMax)), 2, marge / 2 + 8);
   ctx.fillText(formaterPoids(Math.max(0, Math.round(valeurMin))), 2, hauteur - marge);
   const tries = tous.slice().sort(function (a, b) { return a.temps - b.temps; });
-  ctx.fillText(formaterDate(tries[0].date), marge, hauteur - marge + 32);
-  const derniereDate = formaterDate(tries[tries.length - 1].date);
-  ctx.fillText(derniereDate, largeur - marge / 2 - ctx.measureText(derniereDate).width, hauteur - marge + 32);
+  ctx.fillText(tries[0].temps + " j", marge, hauteur - marge + 32);
+  const dernierAge = tries[tries.length - 1].temps + " j";
+  ctx.fillText(dernierAge, largeur - marge / 2 - ctx.measureText(dernierAge).width, hauteur - marge + 32);
   series.forEach(function (serie) {
     if (serie.points.length === 0) return;
     ctx.strokeStyle = serie.couleur;
@@ -518,12 +542,13 @@ function redessinerCourbePoids(typeAnimal) {
       .filter(function (r) { return r.chatId === idCompare; })
       .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
     relevesCompare = relevesDansBilan(relevesCompare, bilanCourant[typeAnimal]);
-    const pointsCompare = relevesCompare.map(function (r) {
-      return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
-    });
-    canvas.hidden = points.length + pointsCompare.length < 2;
+    const naissance = dateNaissanceAnimal(idAnimal);
+    const naissanceCompare = dateNaissanceAnimal(idCompare);
+    const pointsAge = naissance ? pointsEnAge(releves, naissance) : [];
+    const pointsCompare = naissanceCompare ? pointsEnAge(relevesCompare, naissanceCompare) : [];
+    canvas.hidden = pointsAge.length + pointsCompare.length < 2;
     dessinerComparaison(canvas, [
-      { points: points, couleur: "#e67e22" },
+      { points: pointsAge, couleur: "#e67e22" },
       { points: pointsCompare, couleur: "#2b7cd3" }
     ]);
     if (legende) {
@@ -532,7 +557,8 @@ function redessinerCourbePoids(typeAnimal) {
       legende.innerHTML = '<span class="agenda-point">●</span> '
         + echapperHtml(nomChat(idAnimal) || "Cet animal")
         + ' &nbsp; <span class="agenda-point agenda-point-nettoyage">●</span> '
-        + echapperHtml(animal ? animal.nom : "Comparaison");
+        + echapperHtml(animal ? animal.nom : "Comparaison")
+        + " — âge en jours";
     }
   } else {
     canvas.hidden = releves.length < 2;
