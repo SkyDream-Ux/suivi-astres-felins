@@ -71,4 +71,4 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [ ] Suivi des chaleurs et saillies, date de mise bas estimée
 - [ ] Photos des chats et chatons dans les fiches
 - [X] Synchronisation entre téléphones
-- [X] Afficher un réel agenda dans le calendrier ?
+- [X] Afficher un réel agenda dans le calendrier
