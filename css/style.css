@@ -605,3 +605,12 @@ header {
 }
 
 .ligne-registre > span { flex: 1; }
+
+/* ===== Archive (session 47) ===== */
+.bandeau-archive {
+  background: #f3ece4;
+  border: 1px solid #d8c9b8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #6b5b4a;
+}

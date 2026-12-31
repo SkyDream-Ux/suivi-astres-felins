@@ -69,6 +69,7 @@ function montrerEcran(idEcran) {
   });
   if (idEcran === "ecran-accueil") afficherTableauBord();
   if (idEcran === "ecran-registre") afficherRegistre();
+  if (idEcran === "ecran-archive") afficherArchive();
   ecranCourant = idEcran;
 }
 
@@ -148,7 +149,7 @@ function afficherChats() {
   const messageVide = document.getElementById("chats-vide");
   liste.innerHTML = "";
   const recherche = (document.getElementById("recherche-chats").value || "").toLowerCase();
-  const chatsAffiches = donnees.chats.filter(function (chat) {
+  const chatsAffiches = chatsActifs().filter(function (chat) {
     if (filtreSexe && chat.sexe !== filtreSexe) return false;
     if (recherche && !(chat.nom + " " + chat.statut).toLowerCase().includes(recherche)) return false;
     return true;
@@ -267,6 +268,19 @@ function ouvrirFiche(id) {
   chatAffiche = id;
 
   document.getElementById("fiche-nom").textContent = chat.nom;
+  const libellesArchive = { deces: "Décédé", vente: "Vendu", don: "Donné" };
+  const bandeau = document.getElementById("fiche-archive-info");
+  if (chat.archive) {
+    bandeau.textContent = "🗄️ " + (libellesArchive[chat.archive.motif] || chat.archive.motif)
+      + " le " + formaterDate(chat.archive.date)
+      + (chat.archive.notes ? " — " + chat.archive.notes : "");
+    bandeau.hidden = false;
+  } else {
+    bandeau.hidden = true;
+  }
+  document.getElementById("bouton-archiver-chat").hidden = !!chat.archive;
+  document.getElementById("bouton-desarchiver-chat").hidden = !chat.archive;
+  document.getElementById("formulaire-archiver-chat").hidden = true;
   document.getElementById("champ-date-poids").value = new Date().toISOString().slice(0, 10);
   reinitialiserBilan("chat");
   remplirChoixComparaison();
@@ -1450,7 +1464,7 @@ function remplirSelectChatsRdv() {
 
   const groupeChats = document.createElement("optgroup");
   groupeChats.label = "Chats";
-  donnees.chats.forEach(function (chat) {
+  chatsActifs().forEach(function (chat) {
     const option = document.createElement("option");
     option.value = chat.id;
     option.textContent = chat.nom;
@@ -1996,7 +2010,7 @@ function exporterPdf(titre, corpsHtml, paysage) {
 
 document.getElementById("bouton-pdf-chats").addEventListener("click", function () {
   let html = "<table><tr><th>Nom</th><th>Sexe</th><th>Naissance</th><th>Robe</th><th>Statut</th></tr>";
-  donnees.chats.forEach(function (chat) {
+  chatsActifs().forEach(function (chat) {
     html += "<tr><td>" + echapperHtml(chat.nom) + "</td><td>" + echapperHtml(chat.sexe)
       + "</td><td>" + echapperHtml(formaterDate(chat.dateNaissance)) + "</td><td>"
       + echapperHtml(chat.robe) + "</td><td>" + echapperHtml(chat.statut) + "</td></tr>";
@@ -2221,6 +2235,85 @@ document.getElementById("bouton-puce-chaton").addEventListener("click", function
 });
 
 
+
+
+// ===== Session 47 : archivage des chats =====
+function chatsActifs() {
+  return donnees.chats.filter(function (c) { return !c.archive; });
+}
+
+function afficherArchive() {
+  const liste = document.getElementById("liste-archive");
+  if (!liste) return;
+  liste.innerHTML = "";
+  const archives = donnees.chats.filter(function (c) { return c.archive; })
+    .sort(function (a, b) { return a.archive.date < b.archive.date ? 1 : -1; });
+  document.getElementById("archive-vide").hidden = archives.length > 0;
+  const libelles = { deces: "Décédé", vente: "Vendu", don: "Donné" };
+  archives.forEach(function (chat) {
+    const li = document.createElement("li");
+    li.className = "ligne-registre";
+    const bouton = document.createElement("button");
+    bouton.className = "nom-cliquable";
+    bouton.textContent = (chat.sexe === "femelle" ? "♀ " : "♂ ") + chat.nom
+      + " — " + (libelles[chat.archive.motif] || chat.archive.motif)
+      + " le " + formaterDate(chat.archive.date);
+    bouton.addEventListener("click", function () { ouvrirFiche(chat.id); });
+    li.appendChild(bouton);
+    liste.appendChild(li);
+  });
+}
+
+document.getElementById("bouton-archiver-chat").addEventListener("click", function () {
+  document.getElementById("champ-archive-date").value =
+    new Date().toISOString().slice(0, 10);
+  const formulaire = document.getElementById("formulaire-archiver-chat");
+  formulaire.hidden = !formulaire.hidden;
+  if (!formulaire.hidden) {
+    formulaire.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+});
+
+document.getElementById("formulaire-archiver-chat").addEventListener("submit", function (evenement) {
+  evenement.preventDefault();
+  const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
+  if (!chat) return;
+  const motif = document.getElementById("champ-archive-motif").value;
+  const date = document.getElementById("champ-archive-date").value;
+  const notes = document.getElementById("champ-archive-notes").value.trim();
+  if (!confirm("Archiver " + chat.nom + " ? Il sortira de la liste des chats, sa fiche restera dans l'Archive.")) return;
+  chat.archive = { motif: motif, date: date, notes: notes };
+  sauvegarderDonnees(donnees);
+  ajouterMouvementRegistre({
+    date: date, sens: "sortie", motif: motif,
+    animalId: chat.id, nom: chat.nom,
+    sexe: chat.sexe, robe: chat.robe || "",
+    puce: chat.puce || "", naissance: chat.dateNaissance || "",
+    sterilise: chat.statut === "compagnie" || chat.statut === "retraite" ? "oui" : "non",
+    tiers: "", adresse: "", notes: notes
+  });
+  evenement.target.hidden = true;
+  afficherChats();
+  remplirSelectChatsRdv();
+  allerEcran("ecran-archive");
+});
+
+document.getElementById("bouton-desarchiver-chat").addEventListener("click", function () {
+  const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
+  if (!chat || !chat.archive) return;
+  if (!confirm("Désarchiver " + chat.nom + " ? Il reviendra dans la liste des chats.")) return;
+  const motif = chat.archive.motif;
+  const date = chat.archive.date;
+  delete chat.archive;
+  donnees.registre = (donnees.registre || []).filter(function (m) {
+    return !(m.animalId === chat.id && m.sens === "sortie"
+      && m.motif === motif && m.date === date);
+  });
+  sauvegarderDonnees(donnees);
+  afficherChats();
+  remplirSelectChatsRdv();
+  ouvrirFiche(chat.id);
+});
 
 // ===== Session 46 : registre des entrées et sorties =====
 let mouvementEnModification = null;
@@ -2553,7 +2646,7 @@ function afficherTableauBord() {
     p.appendChild(lien);
     nbPesees++;
   }
-  donnees.chats.forEach(function (chat) {
+  chatsActifs().forEach(function (chat) {
     alertePesee(chat.id, chat.nom, seuilChat, function () { ouvrirFiche(chat.id); });
   });
   donnees.portees.forEach(function (portee) {
@@ -2593,9 +2686,9 @@ function afficherTableauBord() {
 
   // Chiffres clés
   const chiffres = bloc("L'élevage en chiffres");
-  const reproductrices = donnees.chats.filter(function (c) { return c.statut === "reproductrice"; }).length;
-  const reproducteurs = donnees.chats.filter(function (c) { return c.statut === "reproducteur"; }).length;
-  ligne(chiffres, donnees.chats.length + " chats (" + reproductrices
+  const reproductrices = chatsActifs().filter(function (c) { return c.statut === "reproductrice"; }).length;
+  const reproducteurs = chatsActifs().filter(function (c) { return c.statut === "reproducteur"; }).length;
+  ligne(chiffres, chatsActifs().length + " chats (" + reproductrices
     + " reproductrices, " + reproducteurs + " reproducteurs)");
   let libres = 0, reserves = 0, gardes = 0, vendus = 0;
   donnees.portees.forEach(function (portee) {

@@ -24,6 +24,7 @@
     <button data-ecran="ecran-registre">Registre</button>
     <div id="menu-bas">
       <div id="menu-veterinaire"></div>
+      <button data-ecran="ecran-archive">Archive</button>
       <button data-ecran="ecran-parametres">Paramètres</button>
     </div>
   </nav>
@@ -86,7 +87,27 @@
         <div class="actions-fiche">
             <button id="bouton-planifier-soin-chat">📅 Planifier un soin</button>
             <button id="bouton-pdf-fiche-chat">📄 Exporter en PDF</button>
+            <button id="bouton-archiver-chat">🗄️ Archiver</button>
+            <button id="bouton-desarchiver-chat" hidden>↩️ Désarchiver</button>
         </div>
+        <p id="fiche-archive-info" class="bandeau-archive" hidden></p>
+        <form id="formulaire-archiver-chat" hidden>
+            <h3>Archiver ce chat</h3>
+            <label>Motif
+                <select id="champ-archive-motif">
+                    <option value="deces">Décès</option>
+                    <option value="vente">Vente</option>
+                    <option value="don">Don</option>
+                </select>
+            </label>
+            <label>Date
+                <input type="date" id="champ-archive-date" required>
+            </label>
+            <label>Précisions (cause du décès, destination…)
+                <input type="text" id="champ-archive-notes">
+            </label>
+            <button type="submit">Confirmer l'archivage</button>
+        </form>
         <dl id="fiche-details"></dl>
         <p id="fiche-prochain-rdv"></p>
         <label>Notes
@@ -383,6 +404,14 @@
             </label>
             <button type="submit">Enregistrer le mouvement</button>
         </form>
+    </section>
+
+
+    <section id="ecran-archive" hidden>
+        <h2>Archive</h2>
+        <p>Animaux sortis de l'élevage : décédés, vendus ou donnés. Leurs fiches restent consultables.</p>
+        <p id="archive-vide">Aucun animal archivé pour le moment.</p>
+        <ul id="liste-archive"></ul>
     </section>
 
     <section id="ecran-parametres" hidden>
