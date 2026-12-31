@@ -492,8 +492,11 @@
         <h3>Notifications</h3>
         <p>Un rappel le matin quand il y a des alertes ou des tâches du jour, à l'ouverture de l'app.</p>
         <button id="bouton-notifications">Activer les notifications</button>
+        <h3>Synchronisation Google Drive</h3>
+        <p id="etat-synchro"></p>
+        <button id="bouton-synchro-google">Connecter Google Drive</button>
         <h3>Sauvegarde des données</h3>
-        <p>Toutes les données vivent sur cet appareil. Exporte une sauvegarde régulièrement, et réimporte-la si tu changes de téléphone.</p>
+        <p>Export manuel, en complément de la synchronisation : un fichier daté à ranger où tu veux.</p>
         <button id="bouton-exporter">Exporter la sauvegarde (JSON)</button>
         <label>Importer une sauvegarde
             <input type="file" id="champ-importer" accept="application/json">
@@ -509,5 +512,6 @@
 
   <script src="js/donnees.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/synchro.js"></script>
 </body>
 </html>
