@@ -21,6 +21,8 @@ function donneesVides() {
 
     registre: [],
 
+    sanitaire: [],
+
     parametres: { nom: "", contact: "", veterinaire: "" }
 
   };
@@ -47,5 +49,7 @@ function chargerDonnees() {
 }
 
 function sauvegarderDonnees(donnees) {
+  donnees.modifieLe = new Date().toISOString();
   localStorage.setItem(CLE, JSON.stringify(donnees));
+  if (typeof planifierSynchro === "function") planifierSynchro();
 }
