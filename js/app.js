@@ -2273,6 +2273,21 @@ function afficherRegistre() {
       + (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
         ? " — ⚠️ coordonnées du tiers à compléter" : "");
     li.appendChild(texte);
+    if (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")) {
+      const boutonCompleter = document.createElement("button");
+      boutonCompleter.textContent = "Compléter";
+      boutonCompleter.addEventListener("click", function () {
+        const nom = prompt("Nom du tiers pour " + m.nom + " :");
+        if (nom === null || !nom.trim()) return;
+        const adresse = prompt("Adresse du tiers :");
+        m.tiers = nom.trim();
+        m.adresse = adresse ? adresse.trim() : "";
+        sauvegarderDonnees(donnees);
+        afficherRegistre();
+        afficherTableauBord();
+      });
+      li.appendChild(boutonCompleter);
+    }
     const boutonSupprimer = document.createElement("button");
     boutonSupprimer.textContent = "✕";
     boutonSupprimer.className = "bouton-supprimer";
@@ -2451,9 +2466,16 @@ function afficherTableauBord() {
   (donnees.registre || []).forEach(function (m) {
     const jours = Math.round((new Date(aujourdHui) - new Date(m.date)) / 86400000);
     if (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
-        && jours >= 3) {
-      ligne(alertes, "Registre : coordonnées du tiers manquantes pour "
-        + m.nom + " (" + formaterDate(m.date) + ")", "alerte-orange");
+        && jours >= 0) {
+      const p = ligne(alertes, "", "alerte-orange");
+      const lien = document.createElement("button");
+      lien.type = "button";
+      lien.className = "lien-pesee";
+      lien.textContent = "Registre : coordonnées du tiers à renseigner pour "
+        + m.nom + " (" + formaterDate(m.date) + ") ›";
+      lien.title = "Ouvrir le registre pour compléter";
+      lien.addEventListener("click", function () { allerEcran("ecran-registre"); });
+      p.appendChild(lien);
       nbAlertes++;
     }
   });
