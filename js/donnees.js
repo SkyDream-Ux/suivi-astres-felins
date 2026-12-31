@@ -21,6 +21,8 @@ function donneesVides() {
 
     registre: [],
 
+    sanitaire: [],
+
     parametres: { nom: "", contact: "", veterinaire: "" }
 
   };

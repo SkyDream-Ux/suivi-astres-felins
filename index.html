@@ -22,6 +22,7 @@
     <button data-ecran="ecran-pieces">Pièces</button>
     <button data-ecran="ecran-calendrier">Calendrier</button>
     <button data-ecran="ecran-registre">Registre</button>
+    <button data-ecran="ecran-sanitaire">Sanitaire</button>
     <div id="menu-bas">
       <div id="menu-veterinaire"></div>
       <button data-ecran="ecran-archive">Archive</button>
@@ -406,6 +407,54 @@
         </form>
     </section>
 
+
+
+    <section id="ecran-sanitaire" hidden>
+        <div class="entete-ecran">
+            <h2>Registre de suivi sanitaire</h2>
+            <button class="bouton-ajouter" data-formulaire="formulaire-sanitaire">+ Événement</button>
+        </div>
+        <p>État de santé, soins et interventions vétérinaires, datés.
+        Les soins marqués faits au calendrier y entrent automatiquement.
+        Le PDF exporté sert de version datée à archiver chaque semestre.</p>
+        <button type="button" id="bouton-pdf-sanitaire" class="bouton-bilan">📄 Exporter le registre sanitaire en PDF</button>
+        <p id="sanitaire-vide">Aucun événement sanitaire enregistré pour le moment.</p>
+        <ul id="liste-sanitaire"></ul>
+        <form id="formulaire-sanitaire" hidden>
+            <h3>Ajouter un événement sanitaire</h3>
+            <label>Date
+                <input type="date" id="champ-sanitaire-date" required>
+            </label>
+            <label>Événement
+                <select id="champ-sanitaire-type">
+                    <option value="etat-entree">État général à l'entrée</option>
+                    <option value="etat-sortie">État général à la sortie</option>
+                    <option value="soin">Soin / traitement</option>
+                    <option value="visite-veto">Visite vétérinaire</option>
+                    <option value="visite-sanitaire">Visite du vétérinaire sanitaire</option>
+                    <option value="vaccin">Vaccin</option>
+                    <option value="vermifuge">Vermifuge</option>
+                    <option value="antiparasitaire">Antiparasitaire</option>
+                    <option value="chirurgie">Chirurgie (stérilisation, césarienne…)</option>
+                    <option value="isolement">Isolement sanitaire</option>
+                    <option value="maladie">Maladie / suspicion</option>
+                    <option value="certificat">Certificat vétérinaire</option>
+                    <option value="deces">Décès (cause)</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </label>
+            <label>Animal
+                <select id="champ-sanitaire-animal"></select>
+            </label>
+            <label>Nom de l'animal (si absent de la liste)
+                <input type="text" id="champ-sanitaire-nom" placeholder="Nom">
+            </label>
+            <label>Détails (produit, dose, compte rendu, justification…)
+                <input type="text" id="champ-sanitaire-details">
+            </label>
+            <button type="submit">Enregistrer l'événement</button>
+        </form>
+    </section>
 
     <section id="ecran-archive" hidden>
         <h2>Archive</h2>
