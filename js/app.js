@@ -2221,6 +2221,7 @@ document.getElementById("bouton-puce-chaton").addEventListener("click", function
 
 
 // ===== Session 46 : registre des entrées et sorties =====
+let mouvementEnModification = null;
 function descriptionAnimalRegistre(idAnimal) {
   const chat = donnees.chats.find(function (c) { return c.id === idAnimal; });
   if (chat) {
@@ -2277,14 +2278,18 @@ function afficherRegistre() {
       const boutonCompleter = document.createElement("button");
       boutonCompleter.textContent = "Compléter";
       boutonCompleter.addEventListener("click", function () {
-        const nom = prompt("Nom du tiers pour " + m.nom + " :");
-        if (nom === null || !nom.trim()) return;
-        const adresse = prompt("Adresse du tiers :");
-        m.tiers = nom.trim();
-        m.adresse = adresse ? adresse.trim() : "";
-        sauvegarderDonnees(donnees);
-        afficherRegistre();
-        afficherTableauBord();
+        mouvementEnModification = m.id;
+        document.getElementById("champ-registre-date").value = m.date;
+        document.getElementById("champ-registre-sens").value = m.sens;
+        document.getElementById("champ-registre-motif").value = m.motif;
+        document.getElementById("champ-registre-animal").value = m.animalId || "";
+        document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
+        document.getElementById("champ-registre-tiers").value = m.tiers || "";
+        document.getElementById("champ-registre-adresse").value = m.adresse || "";
+        document.getElementById("champ-registre-notes").value = m.notes || "";
+        const formulaireRegistre = document.getElementById("formulaire-registre");
+        formulaireRegistre.hidden = false;
+        formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       li.appendChild(boutonCompleter);
     }
@@ -2318,7 +2323,7 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   const nom = description ? description.nom
     : document.getElementById("champ-registre-nom").value.trim();
   if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
-  ajouterMouvementRegistre({
+  const valeursMouvement = {
     date: document.getElementById("champ-registre-date").value,
     sens: document.getElementById("champ-registre-sens").value,
     motif: document.getElementById("champ-registre-motif").value,
@@ -2332,7 +2337,19 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
     tiers: document.getElementById("champ-registre-tiers").value.trim(),
     adresse: document.getElementById("champ-registre-adresse").value.trim(),
     notes: document.getElementById("champ-registre-notes").value.trim()
-  });
+  };
+  if (mouvementEnModification) {
+    const mouvement = (donnees.registre || []).find(function (x) {
+      return x.id === mouvementEnModification;
+    });
+    if (mouvement) Object.assign(mouvement, valeursMouvement);
+    mouvementEnModification = null;
+    sauvegarderDonnees(donnees);
+    afficherRegistre();
+    afficherTableauBord();
+  } else {
+    ajouterMouvementRegistre(valeursMouvement);
+  }
   evenement.target.reset();
   evenement.target.hidden = true;
 });
