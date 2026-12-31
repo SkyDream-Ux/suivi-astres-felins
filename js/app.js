@@ -339,6 +339,13 @@ function ligneRelevePoids(relevesTries, releve, apresSuppression) {
 const bilanCourant = { chat: null, chaton: null };
 
 function genererBilan(idAnimal, zone, jours, debut, fin, typeAnimal) {
+  comparaisonCourante[typeAnimal] = "";
+  const blocComparaison = document.querySelector(
+    '.comparaison-poids[data-animal="' + typeAnimal + '"]');
+  if (blocComparaison) {
+    blocComparaison.querySelector(".choix-comparaison").value = "";
+    blocComparaison.querySelector(".legende-comparaison").hidden = true;
+  }
   bilanCourant[typeAnimal] = { jours: jours, debut: debut, fin: fin, html: "" };
   let releves = donnees.relevesPoids
     .filter(function (r) { return r.chatId === idAnimal; })
