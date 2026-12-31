@@ -562,7 +562,8 @@ function redessinerCourbePoids(typeAnimal) {
   let releves = donnees.relevesPoids
     .filter(function (r) { return r.chatId === idAnimal; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  releves = relevesDansBilan(releves, bilanCourant[typeAnimal]);
+  const idComparePre = comparaisonCourante[typeAnimal];
+  if (!idComparePre) releves = relevesDansBilan(releves, bilanCourant[typeAnimal]);
   const canvas = document.getElementById(idCanvas);
   const points = releves.map(function (r) {
     return { temps: new Date(r.date).getTime(), valeur: r.grammes, date: r.date };
@@ -574,7 +575,6 @@ function redessinerCourbePoids(typeAnimal) {
     let relevesCompare = donnees.relevesPoids
       .filter(function (r) { return r.chatId === idCompare; })
       .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-    relevesCompare = relevesDansBilan(relevesCompare, bilanCourant[typeAnimal]);
     const naissance = dateNaissanceAnimal(idAnimal);
     const naissanceCompare = dateNaissanceAnimal(idCompare);
     const pointsAge = naissance ? pointsEnAge(releves, naissance) : [];
