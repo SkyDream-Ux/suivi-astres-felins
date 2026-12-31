@@ -19,6 +19,8 @@ function donneesVides() {
 
     tachesNettoyage: [],
 
+    registre: [],
+
     parametres: { nom: "", contact: "", veterinaire: "" }
 
   };

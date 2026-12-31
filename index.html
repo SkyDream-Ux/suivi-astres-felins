@@ -21,6 +21,7 @@
     <button data-ecran="ecran-portees">Portées</button>
     <button data-ecran="ecran-pieces">Pièces</button>
     <button data-ecran="ecran-calendrier">Calendrier</button>
+    <button data-ecran="ecran-registre">Registre</button>
     <div id="menu-bas">
       <div id="menu-veterinaire"></div>
       <button data-ecran="ecran-parametres">Paramètres</button>
@@ -329,6 +330,58 @@
             <input type="number" id="champ-poids-chaton" min="1" step="1" required placeholder="ex : 120">
         </label>
         <button type="submit">Ajouter le relevé</button>
+        </form>
+    </section>
+
+
+    <section id="ecran-registre" hidden>
+        <div class="entete-ecran">
+            <h2>Registre entrées et sorties</h2>
+            <button class="bouton-ajouter" data-formulaire="formulaire-registre">+ Mouvement</button>
+        </div>
+        <p>Chaque entrée, naissance, sortie ou décès s'inscrit dans les 72 heures.
+        Le PDF exporté sert de version datée à archiver chaque semestre.</p>
+        <button type="button" id="bouton-pdf-registre" class="bouton-bilan">📄 Exporter le registre en PDF</button>
+        <p id="registre-vide">Aucun mouvement enregistré pour le moment.</p>
+        <ul id="liste-registre"></ul>
+        <form id="formulaire-registre" hidden>
+            <h3>Ajouter un mouvement</h3>
+            <label>Date
+                <input type="date" id="champ-registre-date" required>
+            </label>
+            <label>Sens
+                <select id="champ-registre-sens">
+                    <option value="entree">Entrée</option>
+                    <option value="sortie">Sortie</option>
+                </select>
+            </label>
+            <label>Motif
+                <select id="champ-registre-motif">
+                    <option value="naissance">Naissance</option>
+                    <option value="achat">Achat</option>
+                    <option value="don recu">Don reçu</option>
+                    <option value="vente">Vente</option>
+                    <option value="don">Don</option>
+                    <option value="deces">Décès</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </label>
+            <label>Animal
+                <select id="champ-registre-animal"></select>
+            </label>
+            <label>Nom de l'animal (si absent de la liste)
+                <input type="text" id="champ-registre-nom" placeholder="Nom">
+            </label>
+            <label>Provenance ou destination (nom)
+                <input type="text" id="champ-registre-tiers" placeholder="Nom de la personne ou de l'élevage">
+            </label>
+            <label>Adresse du tiers
+                <input type="text" id="champ-registre-adresse" placeholder="Adresse complète">
+            </label>
+            <label>Précisions (cause du décès, signes particuliers…)
+                <input type="text" id="champ-registre-notes">
+            </label>
+            <button type="submit">Enregistrer le mouvement</button>
         </form>
     </section>
 
