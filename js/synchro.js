@@ -36,6 +36,9 @@ function afficherEtatSynchro() {
   if (!etat.connecte) {
     zone.textContent = "Non connecté. Connecte ton compte Google pour sauvegarder "
       + "automatiquement dans ton Drive et partager les données entre téléphones.";
+  } else if (etat.reconnexionNecessaire) {
+    zone.textContent = "Connecté, mais Google demande une reconfirmation. "
+      + "Appuie sur Synchroniser maintenant pour rouvrir la fenêtre Google.";
   } else if (etat.derniereSauvegarde) {
     const date = new Date(etat.derniereSauvegarde);
     zone.textContent = "Connecté. Dernière sauvegarde sur Drive : "
@@ -46,9 +49,11 @@ function afficherEtatSynchro() {
   }
   const bouton = document.getElementById("bouton-synchro-google");
   if (bouton) {
-    bouton.textContent = etat.connecte
-      ? "🔄 Synchroniser maintenant"
-      : "Connecter Google Drive";
+    bouton.textContent = !etat.connecte
+      ? "Connecter Google Drive"
+      : etat.reconnexionNecessaire
+        ? "🔐 Reconnecter Google Drive"
+        : "🔄 Synchroniser maintenant";
   }
 }
 
@@ -86,6 +91,7 @@ function demanderJetonGoogle(interactif) {
         if (reponse && reponse.access_token) {
           jetonGoogle = reponse.access_token;
           enregistrerEtatSynchro({
+            reconnexionNecessaire: false,
             jeton: jetonGoogle,
             jetonExpireLe: Date.now() + ((reponse.expires_in || 3600) - 120) * 1000
           });
@@ -249,7 +255,6 @@ function recupererSauvegardeDrive() {
 
 function planifierSynchro() {
   if (!etatSynchro().connecte) return;
-  if (!etatSynchro().jeton || etatSynchro().jetonExpireLe <= Date.now()) return;
   if (minuteurSynchro) clearTimeout(minuteurSynchro);
   minuteurSynchro = setTimeout(function () {
     envoyerSauvegardeDrive();
@@ -286,8 +291,26 @@ document.getElementById("bouton-synchro-google").addEventListener("click", funct
 });
 
 afficherEtatSynchro();
-if (etatSynchro().connecte
-    && etatSynchro().jeton
-    && etatSynchro().jetonExpireLe > Date.now()) {
-  recupererSauvegardeDrive();
+if (etatSynchro().connecte) {
+  if (etatSynchro().jeton && etatSynchro().jetonExpireLe > Date.now()) {
+    recupererSauvegardeDrive();
+  } else {
+    // Renouvellement silencieux : Google repond sans fenetre quand la
+    // session et l'autorisation sont deja en place. En cas de refus ou
+    // de silence, on signale la reconnexion, sans fenetre surprise :
+    // les navigateurs bloquent les fenetres sans geste de l'utilisateur.
+    let repondu = false;
+    const garde = setTimeout(function () {
+      if (!repondu) enregistrerEtatSynchro({ reconnexionNecessaire: true });
+    }, 8000);
+    demanderJetonGoogle(false).then(function () {
+      repondu = true;
+      clearTimeout(garde);
+      recupererSauvegardeDrive();
+    }).catch(function () {
+      repondu = true;
+      clearTimeout(garde);
+      enregistrerEtatSynchro({ reconnexionNecessaire: true });
+    });
+  }
 }
