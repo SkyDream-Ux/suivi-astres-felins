@@ -2277,7 +2277,8 @@ function afficherRegistre() {
         ? " — ⚠️ coordonnées du tiers à compléter" : "");
     li.appendChild(texte);
     const boutonModifierMouvement = document.createElement("button");
-    boutonModifierMouvement.textContent = "Modifier";
+    boutonModifierMouvement.textContent = "✏️";
+    boutonModifierMouvement.title = "Modifier";
     boutonModifierMouvement.addEventListener("click", function () {
       mouvementEnModification = m.id;
       document.getElementById("champ-registre-date").value = m.date;

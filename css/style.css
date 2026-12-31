@@ -603,3 +603,5 @@ header {
   align-items: center;
   gap: 8px;
 }
+
+.ligne-registre > span { flex: 1; }
