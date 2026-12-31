@@ -127,13 +127,37 @@ document.querySelectorAll(".bouton-ajouter, .bouton-voir-soins").forEach(functio
 // ===== Chats : liste et formulaire =====
 const formulaire = document.getElementById("formulaire-chat");
 
+let filtreSexe = "";
+
+function basculerFiltreSexe(sexe) {
+  filtreSexe = filtreSexe === sexe ? "" : sexe;
+  document.getElementById("filtre-femelles").classList.toggle("actif", filtreSexe === "femelle");
+  document.getElementById("filtre-males").classList.toggle("actif", filtreSexe === "male");
+  afficherChats();
+}
+document.getElementById("filtre-femelles").addEventListener("click", function () {
+  basculerFiltreSexe("femelle");
+});
+document.getElementById("filtre-males").addEventListener("click", function () {
+  basculerFiltreSexe("male");
+});
+
 function afficherChats() {
   const liste = document.getElementById("liste-chats");
   const messageVide = document.getElementById("chats-vide");
   liste.innerHTML = "";
-  messageVide.hidden = donnees.chats.length > 0;
+  const recherche = (document.getElementById("recherche-chats").value || "").toLowerCase();
+  const chatsAffiches = donnees.chats.filter(function (chat) {
+    if (filtreSexe && chat.sexe !== filtreSexe) return false;
+    if (recherche && !(chat.nom + " " + chat.statut).toLowerCase().includes(recherche)) return false;
+    return true;
+  });
+  messageVide.hidden = chatsAffiches.length > 0;
+  messageVide.textContent = donnees.chats.length === 0
+    ? "Aucun chat pour le moment."
+    : "Aucun chat ne correspond au filtre.";
 
-  donnees.chats.forEach(function (chat) {
+  chatsAffiches.forEach(function (chat) {
     const li = document.createElement("li");
 
     const texte = document.createElement("button");
