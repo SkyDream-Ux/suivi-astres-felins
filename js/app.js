@@ -2276,6 +2276,23 @@ function afficherRegistre() {
       + (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
         ? " — ⚠️ coordonnées du tiers à compléter" : "");
     li.appendChild(texte);
+    const boutonModifierMouvement = document.createElement("button");
+    boutonModifierMouvement.textContent = "Modifier";
+    boutonModifierMouvement.addEventListener("click", function () {
+      mouvementEnModification = m.id;
+      document.getElementById("champ-registre-date").value = m.date;
+      document.getElementById("champ-registre-sens").value = m.sens;
+      document.getElementById("champ-registre-motif").value = m.motif;
+      document.getElementById("champ-registre-animal").value = m.animalId || "";
+      document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
+      document.getElementById("champ-registre-tiers").value = m.tiers || "";
+      document.getElementById("champ-registre-adresse").value = m.adresse || "";
+      document.getElementById("champ-registre-notes").value = m.notes || "";
+      const formulaireRegistre = document.getElementById("formulaire-registre");
+      formulaireRegistre.hidden = false;
+      formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    li.appendChild(boutonModifierMouvement);
     if (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")) {
       const boutonCompleter = document.createElement("button");
       boutonCompleter.textContent = "Compléter";
