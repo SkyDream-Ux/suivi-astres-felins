@@ -1970,7 +1970,7 @@ function echapperHtml(texte) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function exporterPdf(titre, corpsHtml) {
+function exporterPdf(titre, corpsHtml, paysage) {
   const p = donnees.parametres || {};
   const fenetre = window.open("", "_blank");
   if (!fenetre) {
@@ -1978,7 +1978,9 @@ function exporterPdf(titre, corpsHtml) {
     return;
   }
   fenetre.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>"
-    + echapperHtml(titre) + "</title><style>body{font-family:sans-serif;margin:40px;color:#222}"
+    + echapperHtml(titre) + "</title><style>"
+    + (paysage ? "@page{size:A4 landscape;margin:12mm}" : "")
+    + "body{font-family:sans-serif;margin:40px;color:#222}"
     + "h1{color:#e67e22}table{border-collapse:collapse;width:100%}"
     + "td,th{border:1px solid #ccc;padding:6px;text-align:left}</style></head><body>"
     + "<h1>" + echapperHtml(p.nom || "Astres Félins") + "</h1>"
@@ -2379,7 +2381,7 @@ document.getElementById("bouton-pdf-registre").addEventListener("click", functio
       + "<td>" + echapperHtml([m.tiers, m.adresse].filter(Boolean).join(", ")) + "</td>"
       + "<td>" + echapperHtml(m.notes || "") + "</td></tr>";
   });
-  exporterPdf("Registre des entrées et sorties", html + "</table>");
+  exporterPdf("Registre des entrées et sorties", html + "</table>", true);
 });
 
 // ===== Session 26 : tableau de bord =====
