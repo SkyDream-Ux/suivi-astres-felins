@@ -2765,6 +2765,18 @@ function afficherTableauBord() {
       nbAlertes++;
     }
   });
+  if (typeof etatSynchro === "function"
+      && etatSynchro().connecte && etatSynchro().reconnexionNecessaire) {
+    const p = ligne(alertes, "", "alerte-orange");
+    const lien = document.createElement("button");
+    lien.type = "button";
+    lien.className = "lien-pesee";
+    lien.textContent = "Synchronisation Google Drive : reconnexion nécessaire ›";
+    lien.title = "Ouvrir les Paramètres pour reconnecter";
+    lien.addEventListener("click", function () { allerEcran("ecran-parametres"); });
+    p.appendChild(lien);
+    nbAlertes++;
+  }
   if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
   finaliserBloc(alertes, nbAlertes);
 
