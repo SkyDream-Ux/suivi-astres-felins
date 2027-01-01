@@ -51,7 +51,7 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Comparaison de deux courbes de poids en mode âge, jours depuis la naissance
 - [X] Bilans et comparaison dans une zone repliable « Générer un bilan »
 - [X] Alertes de pesée réglables, bloc « Pesées à faire » dans le tableau de bord, lignes cliquables vers la fiche
-- [X] Registre des entrées et sorties : naissances et ventes automatiques, mouvements manuels, alerte si coordonnées du tiers incomplètes, export PDF paysage
+- [X] Registre des entrées et sorties : naissances et ventes automatiques, mouvements manuels, alerte si coordonnées du tiers incomplètes, export PDF paysage — mentions complètes : race, généalogie des naissances, statut reproducteur, coordonnées du tiers
 - [X] Archivage d'un chat depuis sa fiche : décès, vente ou don, écran Archive, désarchivage possible
 - [X] Registre de suivi sanitaire : événements manuels, soins marqués faits au calendrier entrés automatiquement, export PDF paysage
 - [X] Synchronisation Google Drive : sauvegarde automatique dans un dossier dédié, récupération de la version la plus récente à l'ouverture, renouvellement silencieux du jeton, alerte au tableau de bord si une reconnexion est nécessaire
