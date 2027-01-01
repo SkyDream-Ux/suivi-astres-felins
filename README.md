@@ -1,6 +1,6 @@
 # Suivi Astres Félins
 
-Version actuelle : **1.1.0** (sur la branche `dev`, en attente de validation avant publication sur `main`).
+Version actuelle : **1.1.0**, publiée sur `main` le 1er janvier 2027 après validation sur `dev`.
 
 Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
