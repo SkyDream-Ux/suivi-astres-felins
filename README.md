@@ -1,6 +1,6 @@
 # Suivi Astres Félins
 
-Version actuelle : **1.1.0**, publiée sur `main` le 1er janvier 2027 après validation sur `dev`.
+Version actuelle : **1.2.0** (sur la branche `dev`, en attente de validation avant publication sur `main`).
 
 Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
@@ -59,6 +59,7 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 - [X] Archivage semestriel des registres : version numérotée et datée, lignes verrouillées 🔒, corrections par ligne séparée avec motif, alerte au tableau de bord à l'échéance (semestres fixes janvier et juillet)
 - [X] Numéro de version de l'app, affiché dans les Paramètres, journal ci-dessous
 - [X] Fenêtres de confirmation, d'information et de saisie dans l'app, aucun popup du navigateur
+- [X] Listes d'animaux des registres limitées aux présents, archivés sur demande
 - [X] Synchronisation Google Drive : sauvegarde automatique dans un dossier dédié, récupération de la version la plus récente à l'ouverture, renouvellement silencieux du jeton, alerte au tableau de bord si une reconnexion est nécessaire
 
 ## Refonte UX
@@ -70,6 +71,7 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
 Numérotation : majeure.mineure.correctif. La mineure augmente à chaque fonctionnalité, le correctif à chaque correction de bug, la majeure pour un changement profond. La version est affichée dans les Paramètres de l'app et sert aussi de nom au cache du service worker.
 
+- **1.2.0** — 1er janvier 2027 : les listes d'animaux des deux registres ne montrent que les animaux présents, une case « afficher aussi les animaux archivés » les fait apparaître au besoin ; la comparaison des courbes de poids ne propose plus les archivés.
 - **1.1.0** — 1er janvier 2027 : toutes les confirmations, informations et saisies passent par des fenêtres de l'app, plus aucun popup du navigateur (suppressions, promotion, puce, archivage des chats, import de sauvegarde, synchronisation).
 - **1.0.4** — 1er janvier 2027 : le PDF d'archivage des deux registres ressort en tableau, l'en-tête numéroté ne mange plus le tableau.
 - **1.0.3** — 1er janvier 2027 : confirmation d'archivage dans l'app plutôt que boîte du navigateur, pour que l'onglet du PDF s'ouvre au clic sans être bloqué ni masquer la confirmation.

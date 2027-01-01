@@ -667,3 +667,11 @@ header {
   font-size: 1rem;
 }
 .actions-confirmation { flex-wrap: wrap; }
+.case-archives {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #6b5b4a;
+}
+.case-archives input { width: auto; }
