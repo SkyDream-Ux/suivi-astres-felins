@@ -370,8 +370,10 @@
             <button class="bouton-ajouter" data-formulaire="formulaire-registre">+ Mouvement</button>
         </div>
         <p>Chaque entrée, naissance, sortie ou décès s'inscrit dans les 72 heures.
-        Le PDF exporté sert de version datée à archiver chaque semestre.</p>
+        Chaque semestre, archive une version numérotée et datée : les lignes incluses sont alors verrouillées 🔒 et ne se corrigent plus que par une ligne de correction.</p>
         <button type="button" id="bouton-pdf-registre" class="bouton-bilan">📄 Exporter le registre en PDF</button>
+        <button type="button" id="bouton-archiver-registre" class="bouton-bilan">🗄️ Archiver la version semestrielle</button>
+        <p id="registre-derniere-version"></p>
         <p id="registre-vide">Aucun mouvement enregistré pour le moment.</p>
         <ul id="liste-registre"></ul>
         <form id="formulaire-registre" hidden>
@@ -441,6 +443,9 @@
             <label>Précisions (cause du décès, signes particuliers, références des documents d'échange ou d'importation…)
                 <input type="text" id="champ-registre-notes">
             </label>
+            <label id="label-registre-motif-correction" hidden>Motif de la correction (obligatoire)
+                <input type="text" id="champ-registre-motif-correction" placeholder="Pourquoi cette ligne est corrigée">
+            </label>
             <button type="submit">Enregistrer le mouvement</button>
         </form>
     </section>
@@ -454,8 +459,10 @@
         </div>
         <p>État de santé, soins et interventions vétérinaires, datés.
         Les soins marqués faits au calendrier y entrent automatiquement.
-        Le PDF exporté sert de version datée à archiver chaque semestre.</p>
+        Chaque semestre, archive une version numérotée et datée : les lignes incluses sont alors verrouillées 🔒 et ne se corrigent plus que par une ligne de correction.</p>
         <button type="button" id="bouton-pdf-sanitaire" class="bouton-bilan">📄 Exporter le registre sanitaire en PDF</button>
+        <button type="button" id="bouton-archiver-sanitaire" class="bouton-bilan">🗄️ Archiver la version semestrielle</button>
+        <p id="sanitaire-derniere-version"></p>
         <p id="sanitaire-vide">Aucun événement sanitaire enregistré pour le moment.</p>
         <ul id="liste-sanitaire"></ul>
         <form id="formulaire-sanitaire" hidden>
@@ -489,6 +496,9 @@
             </label>
             <label>Détails (produit, dose, compte rendu, justification…)
                 <input type="text" id="champ-sanitaire-details">
+            </label>
+            <label id="label-sanitaire-motif-correction" hidden>Motif de la correction (obligatoire)
+                <input type="text" id="champ-sanitaire-motif-correction" placeholder="Pourquoi cette ligne est corrigée">
             </label>
             <button type="submit">Enregistrer l'événement</button>
         </form>
@@ -547,6 +557,7 @@
         <button id="bouton-pdf-chats">PDF : liste des chats</button>
         <button id="bouton-pdf-portees">PDF : portées et chatons</button>
         <button id="bouton-pdf-pieces">PDF : pièces et températures</button>
+        <p id="version-app"></p>
     </section>
   </main>
 
