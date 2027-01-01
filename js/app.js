@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.0.2";
+const VERSION_APP = "1.0.3";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -2367,20 +2367,59 @@ function texteDerniereVersion(cle) {
     + (derniere.nombreLignes > 1 ? "s" : "") + "). À conserver 3 ans.";
 }
 
+// Confirmation dans l'app plutôt que boîte du navigateur : le clic
+// sur « Archiver » de la fenêtre est un vrai geste utilisateur, donc
+// l'onglet du PDF s'ouvre ensuite sans être bloqué comme un popup.
+function confirmerDansApp(titre, message, libelleConfirmer, action) {
+  const voile = document.createElement("div");
+  voile.className = "voile-confirmation";
+  const boite = document.createElement("div");
+  boite.className = "boite-confirmation";
+  const titreEl = document.createElement("h3");
+  titreEl.textContent = titre;
+  const messageEl = document.createElement("p");
+  messageEl.textContent = message;
+  const actions = document.createElement("div");
+  actions.className = "actions-confirmation";
+  const boutonAnnuler = document.createElement("button");
+  boutonAnnuler.type = "button";
+  boutonAnnuler.textContent = "Annuler";
+  boutonAnnuler.addEventListener("click", function () { voile.remove(); });
+  const boutonConfirmer = document.createElement("button");
+  boutonConfirmer.type = "button";
+  boutonConfirmer.className = "bouton-confirmer";
+  boutonConfirmer.textContent = libelleConfirmer;
+  boutonConfirmer.addEventListener("click", function () {
+    voile.remove();
+    action();
+  });
+  actions.appendChild(boutonAnnuler);
+  actions.appendChild(boutonConfirmer);
+  boite.appendChild(titreEl);
+  boite.appendChild(messageEl);
+  boite.appendChild(actions);
+  voile.appendChild(boite);
+  voile.addEventListener("click", function (evenement) {
+    if (evenement.target === voile) voile.remove();
+  });
+  document.body.appendChild(voile);
+}
+
 function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) {
   if (!lignes.length) { alert("Le registre est vide, rien à archiver."); return; }
-  // Onglet ouvert tout de suite, au clic : ouvert après les boîtes de
-  // confirmation, le navigateur le prend pour un popup et le bloque.
-  const fenetre = window.open("", "_blank");
-  const annuler = function () { if (fenetre) fenetre.close(); };
-  if (nbIncompletes > 0 && !confirm(nbIncompletes
-      + " ligne(s) incomplète(s) (coordonnées du tiers manquantes). "
-      + "Archiver quand même ? Elles seront verrouillées et ne pourront "
-      + "plus être complétées que par une ligne de correction.")) { annuler(); return; }
-  if (!confirm("Archiver la version semestrielle du " + nomRegistre + " ?\n\n"
-      + "Le PDF numéroté et daté va s'ouvrir : enregistre-le hors de "
-      + "l'app et conserve-le 3 ans. Les " + lignes.length
-      + " lignes incluses seront verrouillées.")) { annuler(); return; }
+  const message = (nbIncompletes > 0
+      ? "⚠️ " + nbIncompletes + " ligne(s) incomplète(s) (coordonnées du "
+        + "tiers manquantes) : une fois archivées, elles ne pourront plus "
+        + "être complétées que par une ligne de correction. "
+      : "")
+    + "Le PDF numéroté et daté va s'ouvrir dans un nouvel onglet : "
+    + "enregistre-le hors de l'app et conserve-le 3 ans. Les "
+    + lignes.length + " lignes incluses seront verrouillées 🔒.";
+  confirmerDansApp("Archiver la version semestrielle", message, "Archiver",
+    function () { executerArchivage(cle, lignes, nomRegistre, genererHtml); });
+}
+
+function executerArchivage(cle, lignes, nomRegistre, genererHtml) {
   const aujourdHui = new Date().toISOString().slice(0, 10);
   // Le semestre couvert est celui de la dernière ligne incluse :
   // archiver début janvier couvre le second semestre écoulé.
@@ -2399,7 +2438,7 @@ function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) 
   versionsArchivees(cle).push(version);
   lignes.forEach(function (l) { l.verrouillee = true; });
   sauvegarderDonnees(donnees);
-  exporterPdf(nomRegistre, genererHtml(version), true, fenetre);
+  exporterPdf(nomRegistre, genererHtml(version), true);
   afficherRegistre();
   afficherSanitaire();
   afficherTableauBord();
