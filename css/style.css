@@ -357,7 +357,17 @@ button:focus { outline: none; }
 }
 
 /* ===== Agenda mensuel (session 33) ===== */
-#agenda-mois { margin-bottom: 16px; }
+#agenda-mois { margin-bottom: 16px; touch-action: pan-y; }
+.agenda-glisse-gauche { animation: agenda-glisse-gauche 0.25s ease-out; }
+.agenda-glisse-droite { animation: agenda-glisse-droite 0.25s ease-out; }
+@keyframes agenda-glisse-gauche {
+  from { transform: translateX(40px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes agenda-glisse-droite {
+  from { transform: translateX(-40px); opacity: 0.4; }
+  to { transform: translateX(0); opacity: 1; }
+}
 .agenda-entete {
   display: flex;
   align-items: center;
