@@ -280,11 +280,11 @@ document.getElementById("bouton-synchro-google").addEventListener("click", funct
     })
     .then(function () {
       afficherEtatSynchro();
-      alert("Google Drive connecté. Tes données seront sauvegardées automatiquement "
+      informerDansApp("Google Drive connecté. Tes données seront sauvegardées automatiquement "
         + "dans le dossier « " + NOM_DOSSIER_DRIVE + " » de ton Drive.");
     })
     .catch(function () {
-      alert("Connexion à Google Drive impossible ou refusée. "
+      informerDansApp("Connexion à Google Drive impossible ou refusée. "
         + "Vérifie que ton compte est bien dans les utilisateurs tests du projet, "
         + "puis réessaie.");
     });

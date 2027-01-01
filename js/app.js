@@ -4,6 +4,11 @@
 // fonctionnalité, initialisation en fin de fichier.
 // ============================================================
 
+// Version de l'app : majeure.mineure.correctif. Mineure à chaque
+// fonctionnalité, correctif à chaque correction de bug. Le journal
+// des versions est dans le README du dépôt.
+const VERSION_APP = "1.1.0";
+
 // ===== État global =====
 let donnees = chargerDonnees();
 let chatEnModification = null; // id du chat en cours d'édition, ou null
@@ -183,12 +188,11 @@ function afficherChats() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer " + chat.nom + " ?")) {
+      confirmerDansApp("Supprimer", "Supprimer " + chat.nom + " ?", "Supprimer", function () {
         donnees.chats = donnees.chats.filter(function (c) { return c.id !== chat.id; });
         sauvegarderDonnees(donnees);
-        if (!donnees.relevesHygrometrie) donnees.relevesHygrometrie = [];
-afficherChats();
-      }
+        afficherChats();
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -236,7 +240,8 @@ formulaire.addEventListener("submit", function (evenement) {
     majPuceRegistre(chat.id, valeurs.puce);
     if (valeurs.puce) {
       (donnees.registre || []).forEach(function (m) {
-        if (m.motif === "naissance" && m.mereNom === chat.nom && !m.merePuce) {
+        if (m.motif === "naissance" && m.mereNom === chat.nom && !m.merePuce
+            && !m.verrouillee) {
           m.merePuce = valeurs.puce;
         }
       });
@@ -691,7 +696,7 @@ document.getElementById("bouton-enregistrer-notes").addEventListener("click", fu
   if (!chat) return;
   chat.notes = document.getElementById("fiche-notes").value;
   sauvegarderDonnees(donnees);
-  alert("Notes enregistrées pour " + chat.nom + ".");
+  informerDansApp("Notes enregistrées pour " + chat.nom + ".");
 });
 
 document.getElementById("bouton-retour-chats").addEventListener("click", function () {
@@ -925,14 +930,14 @@ function afficherPieces() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer la pièce " + piece.nom + " ?")) {
+      confirmerDansApp("Supprimer", "Supprimer la pièce " + piece.nom + " ?", "Supprimer", function () {
         donnees.pieces = donnees.pieces.filter(function (p) { return p.id !== piece.id; });
         // Nettoyer aussi ses relevés et tâches, pour ne pas laisser d'orphelins
         donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.pieceId !== piece.id; });
         donnees.tachesNettoyage = donnees.tachesNettoyage.filter(function (t) { return t.pieceId !== piece.id; });
         sauvegarderDonnees(donnees);
         afficherPieces();
-      }
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -1233,7 +1238,7 @@ formulairePortee.addEventListener("submit", function (evenement) {
     dateNaissance: document.getElementById("champ-portee-naissance").value
   };
   if (!valeurs.mereId) {
-    alert("Choisis une mère parmi tes chattes.");
+    informerDansApp("Choisis une mère parmi tes chattes.");
     return;
   }
 
@@ -1363,11 +1368,11 @@ function afficherPortees() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
       boutonSupprimer.addEventListener("click", function () {
-        if (confirm("Retirer ce chaton de la portée ?")) {
+        confirmerDansApp("Retirer", "Retirer ce chaton de la portée ?", "Retirer", function () {
           portee.chatons.splice(index, 1);
           sauvegarderDonnees(donnees);
           afficherPortees();
-        }
+        });
       });
       li.appendChild(boutonSupprimer);
 
@@ -1459,11 +1464,11 @@ function afficherPortees() {
     const boutonSupprimerPortee = document.createElement("button");
     boutonSupprimerPortee.textContent = "Supprimer la portée";
     boutonSupprimerPortee.addEventListener("click", function () {
-      if (confirm("Supprimer cette portée et ses chatons ?")) {
+      confirmerDansApp("Supprimer", "Supprimer cette portée et ses chatons ?", "Supprimer", function () {
         donnees.portees = donnees.portees.filter(function (p) { return p.id !== portee.id; });
         sauvegarderDonnees(donnees);
         afficherPortees();
-      }
+      });
     });
     actions.appendChild(boutonSupprimerPortee);
     corps.appendChild(actions);
@@ -1752,11 +1757,11 @@ function afficherCalendrier() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer ce rendez-vous ?")) {
+      confirmerDansApp("Supprimer", "Supprimer ce rendez-vous ?", "Supprimer", function () {
         donnees.rendezVous = donnees.rendezVous.filter(function (r) { return r.id !== rdv.id; });
         sauvegarderDonnees(donnees);
         afficherCalendrier();
-      }
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -2030,7 +2035,7 @@ document.getElementById("formulaire-parametres").addEventListener("submit", func
   };
   sauvegarderDonnees(donnees);
   appliquerParametres();
-  alert("Paramètres enregistrés.");
+  informerDansApp("Paramètres enregistrés.");
 });
 
 document.getElementById("bouton-exporter").addEventListener("click", function () {
@@ -2045,17 +2050,20 @@ document.getElementById("bouton-exporter").addEventListener("click", function ()
 document.getElementById("champ-importer").addEventListener("change", function (evenement) {
   const fichier = evenement.target.files[0];
   if (!fichier) return;
-  if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) return;
-  fichier.text().then(function (texte) {
-    try {
-      const importees = JSON.parse(texte);
-      if (!importees || !Array.isArray(importees.chats)) throw new Error("format");
-      localStorage.setItem(CLE, JSON.stringify(importees));
-      location.reload();
-    } catch (e) {
-      alert("Fichier de sauvegarde illisible.");
-    }
-  });
+  confirmerDansApp("Importer", "Remplacer toutes les données actuelles par cette sauvegarde ?",
+    "Remplacer", function () {
+      fichier.text().then(function (texte) {
+        try {
+          const importees = JSON.parse(texte);
+          if (!importees || !Array.isArray(importees.chats)) throw new Error("format");
+          localStorage.setItem(CLE, JSON.stringify(importees));
+          location.reload();
+        } catch (e) {
+          informerDansApp("Fichier de sauvegarde illisible.");
+        }
+      });
+    });
+  evenement.target.value = "";
 });
 
 function echapperHtml(texte) {
@@ -2063,11 +2071,11 @@ function echapperHtml(texte) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function exporterPdf(titre, corpsHtml, paysage) {
+function exporterPdf(titre, corpsHtml, paysage, fenetrePreouverte) {
   const p = donnees.parametres || {};
-  const fenetre = window.open("", "_blank");
+  const fenetre = fenetrePreouverte || window.open("", "_blank");
   if (!fenetre) {
-    alert("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
+    informerDansApp("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
     return;
   }
   fenetre.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>"
@@ -2264,59 +2272,228 @@ document.getElementById("bouton-promouvoir-chaton").addEventListener("click", fu
   const portee = donnees.portees.find(function (p) { return p.id === porteeAffichee; });
   const chaton = trouverChaton();
   if (!portee || !chaton) return;
-  if (chaton.promu) { alert("Ce chaton est déjà promu."); return; }
+  if (chaton.promu) { informerDansApp("Ce chaton est déjà promu."); return; }
   if (chaton.statut !== "garde") {
-    alert("Pour promouvoir un chaton, son statut doit être « gardé par l'élevage ».");
+    informerDansApp("Pour promouvoir un chaton, son statut doit être « gardé par l'élevage ».");
     return;
   }
   const statutRepro = chaton.sexe === "femelle" ? "reproductrice" : "reproducteur";
-  const choix = prompt("Promouvoir " + (chaton.nom || "ce chaton") + " en :\n"
-    + "1 = " + statutRepro + "\n2 = compagnie\n\nTape 1 ou 2 :", "1");
-  if (choix === null) return;
-  if (choix.trim() !== "1" && choix.trim() !== "2") {
-    alert("Choix non reconnu, promotion annulée.");
-    return;
-  }
-  const statut = choix.trim() === "2" ? "compagnie" : statutRepro;
-  if (!confirm("Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
-    + " ? Il restera visible, grisé, dans sa portée.")) return;
-  donnees.chats.push({
-    id: chaton.id,
-    nom: chaton.nom || "Chaton",
-    sexe: chaton.sexe,
-    dateNaissance: portee.dateNaissance,
-    robe: chaton.robe || "",
-    statut: statut,
-    puce: chaton.puce || "",
-    mereNom: nomChat(portee.mereId),
-    pereNom: portee.pereNom || "",
-    notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
-      + " de " + nomChat(portee.mereId) + "."
-  });
-  chaton.promu = true;
-  sauvegarderDonnees(donnees);
-  afficherChats();
-  afficherPortees();
-  remplirSelectMeres();
-  remplirSelectChatsRdv();
-  alert((chaton.nom || "Le chaton") + " est maintenant dans la liste des chats, en " + statut + ".");
+  const promouvoir = function (statut) {
+    confirmerDansApp("Promouvoir",
+      "Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
+        + " ? Il restera visible, grisé, dans sa portée.",
+      "Promouvoir", function () {
+        donnees.chats.push({
+          id: chaton.id,
+          nom: chaton.nom || "Chaton",
+          sexe: chaton.sexe,
+          dateNaissance: portee.dateNaissance,
+          robe: chaton.robe || "",
+          statut: statut,
+          puce: chaton.puce || "",
+          mereNom: nomChat(portee.mereId),
+          pereNom: portee.pereNom || "",
+          notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
+            + " de " + nomChat(portee.mereId) + "."
+        });
+        chaton.promu = true;
+        sauvegarderDonnees(donnees);
+        afficherChats();
+        afficherPortees();
+        remplirSelectMeres();
+        remplirSelectChatsRdv();
+        informerDansApp((chaton.nom || "Le chaton")
+          + " est maintenant dans la liste des chats, en " + statut + ".");
+      });
+  };
+  choisirDansApp("Promouvoir",
+    "Promouvoir " + (chaton.nom || "ce chaton") + " en :",
+    [
+      { libelle: statutRepro, action: function () { promouvoir(statutRepro); } },
+      { libelle: "compagnie", action: function () { promouvoir("compagnie"); } }
+    ]);
 });
-
 
 document.getElementById("bouton-puce-chaton").addEventListener("click", function () {
   const chaton = trouverChaton();
   if (!chaton) return;
-  const valeur = prompt("Numéro de puce de " + (chaton.nom || "ce chaton") + " :", chaton.puce || "");
-  if (valeur === null) return;
-  chaton.puce = valeur.trim();
-  majPuceRegistre(chaton.id, chaton.puce);
-  sauvegarderDonnees(donnees);
-  ouvrirFicheChaton(porteeAffichee, chatonAffiche);
+  demanderDansApp("Numéro de puce",
+    "Numéro de puce de " + (chaton.nom || "ce chaton") + " :",
+    chaton.puce || "", function (valeur) {
+      chaton.puce = valeur.trim();
+      majPuceRegistre(chaton.id, chaton.puce);
+      sauvegarderDonnees(donnees);
+      ouvrirFicheChaton(porteeAffichee, chatonAffiche);
+    });
 });
 
 
 
 
+
+// ===== Session 54 : archivage semestriel des registres =====
+// Chaque semestre, une version numérotée et datée du registre est
+// archivée : les lignes incluses sont verrouillées et ne se corrigent
+// plus que par une ligne de correction motivée.
+function versionsArchivees(cle) {
+  if (!donnees.archivesRegistres) donnees.archivesRegistres = {};
+  if (!donnees.archivesRegistres[cle]) donnees.archivesRegistres[cle] = [];
+  return donnees.archivesRegistres[cle];
+}
+
+function semestreDe(dateIso) {
+  const annee = Number(dateIso.slice(0, 4));
+  const mois = Number(dateIso.slice(5, 7));
+  const numero = mois <= 6 ? 1 : 2;
+  return {
+    cle: annee + "-S" + numero,
+    libelle: (numero === 1 ? "premier" : "second") + " semestre " + annee
+  };
+}
+
+// Archivage dû quand une ligne non verrouillée date d'avant le
+// semestre en cours : le semestre écoulé n'a pas été archivé.
+function archivageDu(lignes) {
+  if (!lignes || !lignes.length) return false;
+  const maintenant = new Date();
+  const debutSemestre = maintenant.getFullYear() + "-"
+    + (maintenant.getMonth() < 6 ? "01-01" : "07-01");
+  return lignes.some(function (l) {
+    return !l.verrouillee && l.date < debutSemestre;
+  });
+}
+
+function texteDerniereVersion(cle) {
+  const versions = versionsArchivees(cle);
+  if (!versions.length) return "Aucune version archivée pour le moment.";
+  const derniere = versions[versions.length - 1];
+  return "Dernière version archivée : n° " + derniere.numero
+    + ", le " + formaterDate(derniere.dateEdition)
+    + " (" + derniere.semestreLibelle + ", "
+    + derniere.nombreLignes + " ligne"
+    + (derniere.nombreLignes > 1 ? "s" : "") + "). À conserver 3 ans.";
+}
+
+// Fenêtres de l'app, à la place des confirm/alert/prompt du
+// navigateur. Le clic sur le bouton de la fenêtre est un vrai geste
+// utilisateur : un onglet ouvert ensuite n'est pas bloqué en popup.
+function fenetreApp(titre, message, boutons, champ) {
+  const voile = document.createElement("div");
+  voile.className = "voile-confirmation";
+  const boite = document.createElement("div");
+  boite.className = "boite-confirmation";
+  const titreEl = document.createElement("h3");
+  titreEl.textContent = titre;
+  const messageEl = document.createElement("p");
+  messageEl.textContent = message;
+  boite.appendChild(titreEl);
+  boite.appendChild(messageEl);
+  let saisie = null;
+  if (champ) {
+    saisie = document.createElement("input");
+    saisie.type = "text";
+    saisie.value = champ.valeur || "";
+    if (champ.inputmode) saisie.inputMode = champ.inputmode;
+    saisie.className = "saisie-confirmation";
+    boite.appendChild(saisie);
+  }
+  const actions = document.createElement("div");
+  actions.className = "actions-confirmation";
+  boutons.forEach(function (bouton) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = bouton.libelle;
+    if (bouton.principal) el.className = "bouton-confirmer";
+    el.addEventListener("click", function () {
+      voile.remove();
+      if (bouton.action) bouton.action(saisie ? saisie.value : null);
+    });
+    actions.appendChild(el);
+  });
+  boite.appendChild(actions);
+  voile.appendChild(boite);
+  voile.addEventListener("click", function (evenement) {
+    if (evenement.target === voile) voile.remove();
+  });
+  document.body.appendChild(voile);
+  if (saisie) saisie.focus();
+}
+
+function confirmerDansApp(titre, message, libelleConfirmer, action) {
+  fenetreApp(titre, message, [
+    { libelle: "Annuler" },
+    { libelle: libelleConfirmer, principal: true, action: action }
+  ]);
+}
+
+function informerDansApp(message) {
+  fenetreApp("Astres Félins", message, [
+    { libelle: "OK", principal: true }
+  ]);
+}
+
+function demanderDansApp(titre, message, valeur, action) {
+  fenetreApp(titre, message, [
+    { libelle: "Annuler" },
+    { libelle: "Valider", principal: true, action: action }
+  ], { valeur: valeur, inputmode: "numeric" });
+}
+
+function choisirDansApp(titre, message, choix) {
+  fenetreApp(titre, message,
+    choix.map(function (c) {
+      return { libelle: c.libelle, principal: true, action: c.action };
+    }).concat([{ libelle: "Annuler" }]));
+}
+
+function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) {
+  if (!lignes.length) { informerDansApp("Le registre est vide, rien à archiver."); return; }
+  const message = (nbIncompletes > 0
+      ? "⚠️ " + nbIncompletes + " ligne(s) incomplète(s) (coordonnées du "
+        + "tiers manquantes) : une fois archivées, elles ne pourront plus "
+        + "être complétées que par une ligne de correction. "
+      : "")
+    + "Le PDF numéroté et daté va s'ouvrir dans un nouvel onglet : "
+    + "enregistre-le hors de l'app et conserve-le 3 ans. Les "
+    + lignes.length + " lignes incluses seront verrouillées 🔒.";
+  confirmerDansApp("Archiver la version semestrielle", message, "Archiver",
+    function () { executerArchivage(cle, lignes, nomRegistre, genererHtml); });
+}
+
+function executerArchivage(cle, lignes, nomRegistre, genererHtml) {
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  // Le semestre couvert est celui de la dernière ligne incluse :
+  // archiver début janvier couvre le second semestre écoulé.
+  const derniereLigne = lignes.slice()
+    .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
+    .pop();
+  const semestre = semestreDe(derniereLigne ? derniereLigne.date : aujourdHui);
+  const version = {
+    numero: versionsArchivees(cle).length + 1,
+    dateEdition: aujourdHui,
+    semestre: semestre.cle,
+    semestreLibelle: semestre.libelle,
+    nombreLignes: lignes.length,
+    lignesIncluses: lignes.map(function (l) { return l.id; })
+  };
+  versionsArchivees(cle).push(version);
+  lignes.forEach(function (l) { l.verrouillee = true; });
+  sauvegarderDonnees(donnees);
+  exporterPdf(nomRegistre, genererHtml(version), true);
+  afficherRegistre();
+  afficherSanitaire();
+  afficherTableauBord();
+}
+
+function enteteVersionArchivee(nomRegistre, version, lignes) {
+  const derniere = lignes.length
+    ? lignes[lignes.length - 1].date : version.dateEdition;
+  return "<p>" + nomRegistre + " — <strong>version n° " + version.numero
+    + "</strong>, éditée le " + formaterDate(version.dateEdition)
+    + " (" + version.semestreLibelle + "). "
+    + version.nombreLignes + " lignes, dernière ligne du "
+    + formaterDate(derniere) + ". Version à conserver 3 ans.</p>";
+}
 
 // ===== Session 48 : registre de suivi sanitaire =====
 const LIBELLES_SANITAIRE = {
@@ -2333,6 +2510,7 @@ const LIBELLES_SANITAIRE = {
   deces: "Décès", autre: "Autre"
 };
 let evenementSanitaireEnModification = null;
+let evenementSanitaireEnCorrection = null;
 
 function ajouterEvenementSanitaire(evenement) {
   if (!donnees.sanitaire) donnees.sanitaire = [];
@@ -2341,8 +2519,11 @@ function ajouterEvenementSanitaire(evenement) {
   afficherSanitaire();
 }
 
-function ouvrirFormulaireSanitaire(e) {
-  evenementSanitaireEnModification = e.id;
+function ouvrirFormulaireSanitaire(e, correction) {
+  evenementSanitaireEnModification = correction ? null : e.id;
+  evenementSanitaireEnCorrection = correction ? e.id : null;
+  document.getElementById("label-sanitaire-motif-correction").hidden = !correction;
+  document.getElementById("champ-sanitaire-motif-correction").value = "";
   document.getElementById("champ-sanitaire-date").value = e.date;
   document.getElementById("champ-sanitaire-type").value = e.type;
   document.getElementById("champ-sanitaire-animal").value = e.animalId || "";
@@ -2366,14 +2547,16 @@ function afficherSanitaire() {
     const texte = document.createElement("span");
     texte.textContent = formaterDate(e.date) + " — "
       + (LIBELLES_SANITAIRE[e.type] || e.type)
+      + (e.correctionDe ? " (correction)" : "")
       + " — " + e.nom
-      + (e.details ? " — " + e.details : "");
+      + (e.details ? " — " + e.details : "")
+      + (e.verrouillee ? " 🔒" : "");
     li.appendChild(texte);
     const boutonModifier = document.createElement("button");
     boutonModifier.textContent = "✏️";
-    boutonModifier.title = "Modifier";
+    boutonModifier.title = e.verrouillee ? "Corriger (ligne verrouillée)" : "Modifier";
     boutonModifier.addEventListener("click", function () {
-      ouvrirFormulaireSanitaire(e);
+      ouvrirFormulaireSanitaire(e, !!e.verrouillee);
     });
     li.appendChild(boutonModifier);
     const boutonSupprimer = document.createElement("button");
@@ -2381,14 +2564,17 @@ function afficherSanitaire() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (!confirm("Supprimer cet événement du registre sanitaire ?")) return;
-      donnees.sanitaire = donnees.sanitaire.filter(function (x) { return x.id !== e.id; });
-      sauvegarderDonnees(donnees);
-      afficherSanitaire();
+      confirmerDansApp("Supprimer", "Supprimer cet événement du registre sanitaire ?", "Supprimer", function () {
+        donnees.sanitaire = donnees.sanitaire.filter(function (x) { return x.id !== e.id; });
+        sauvegarderDonnees(donnees);
+        afficherSanitaire();
+      });
     });
-    li.appendChild(boutonSupprimer);
+    if (!e.verrouillee) li.appendChild(boutonSupprimer);
     liste.appendChild(li);
   });
+  document.getElementById("sanitaire-derniere-version").textContent =
+    texteDerniereVersion("sanitaire");
   const select = document.getElementById("champ-sanitaire-animal");
   select.innerHTML = '<option value="">Animal absent de la liste</option>';
   tousLesAnimaux().forEach(function (a) {
@@ -2405,7 +2591,7 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
   const description = idAnimal ? descriptionAnimalRegistre(idAnimal) : null;
   const nom = description ? description.nom
     : document.getElementById("champ-sanitaire-nom").value.trim();
-  if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  if (!nom) { informerDansApp("Choisis un animal ou saisis son nom."); return; }
   const valeurs = {
     date: document.getElementById("champ-sanitaire-date").value,
     type: document.getElementById("champ-sanitaire-type").value,
@@ -2417,7 +2603,22 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
     naissance: description ? description.naissance : "",
     details: document.getElementById("champ-sanitaire-details").value.trim()
   };
-  if (evenementSanitaireEnModification) {
+  if (evenementSanitaireEnCorrection) {
+    const motifCorrection = document.getElementById("champ-sanitaire-motif-correction").value.trim();
+    if (!motifCorrection) { informerDansApp("Le motif de la correction est obligatoire."); return; }
+    const original = (donnees.sanitaire || []).find(function (x) {
+      return x.id === evenementSanitaireEnCorrection;
+    });
+    const correction = Object.assign({}, original, valeurs, {
+      date: new Date().toISOString().slice(0, 10),
+      correctionDe: evenementSanitaireEnCorrection,
+      motifCorrection: motifCorrection
+    });
+    delete correction.id;
+    delete correction.verrouillee;
+    evenementSanitaireEnCorrection = null;
+    ajouterEvenementSanitaire(correction);
+  } else if (evenementSanitaireEnModification) {
     const e = (donnees.sanitaire || []).find(function (x) {
       return x.id === evenementSanitaireEnModification;
     });
@@ -2432,25 +2633,43 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
   evenement.target.hidden = true;
 });
 
-document.getElementById("bouton-pdf-sanitaire").addEventListener("click", function () {
+function htmlSanitaire(version) {
   const evenements = (donnees.sanitaire || []).slice()
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  let html = "<p>Registre de suivi sanitaire et de santé des animaux, édité le "
-    + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
+  let html = (version
+    ? enteteVersionArchivee("Registre de suivi sanitaire", version, evenements)
+    : "<p>Registre de suivi sanitaire et de santé des animaux, édité le "
+      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>")
     + "<table><tr><th>Date</th><th>Événement</th><th>Animal</th>"
     + "<th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
     + "<th>Détails</th></tr>";
   evenements.forEach(function (e) {
     html += "<tr><td>" + formaterDate(e.date) + "</td>"
-      + "<td>" + echapperHtml(LIBELLES_SANITAIRE[e.type] || e.type) + "</td>"
+      + "<td>" + echapperHtml(LIBELLES_SANITAIRE[e.type] || e.type)
+      + (e.correctionDe ? " (correction)" : "") + "</td>"
       + "<td>Chat — " + echapperHtml(e.nom) + "</td>"
       + "<td>" + (e.sexe === "femelle" ? "♀" : e.sexe === "male" ? "♂" : "") + "</td>"
       + "<td>" + echapperHtml(e.robe || "") + "</td>"
       + "<td>" + echapperHtml(e.puce || "non renseignée") + "</td>"
       + "<td>" + (e.naissance ? formaterDate(e.naissance) : "") + "</td>"
-      + "<td>" + echapperHtml(e.details || "") + "</td></tr>";
+      + "<td>" + echapperHtml([
+          e.correctionDe ? "Correction de la ligne du "
+            + formaterDate(((donnees.sanitaire || []).find(function (x) {
+                return x.id === e.correctionDe;
+              }) || {}).date || "") + " — motif : " + (e.motifCorrection || "") : "",
+          e.details || ""
+        ].filter(Boolean).join(" — ")) + "</td></tr>";
   });
-  exporterPdf("Registre de suivi sanitaire", html + "</table>", true);
+  return html + "</table>";
+}
+
+document.getElementById("bouton-pdf-sanitaire").addEventListener("click", function () {
+  exporterPdf("Registre de suivi sanitaire", htmlSanitaire(null), true);
+});
+
+document.getElementById("bouton-archiver-sanitaire").addEventListener("click", function () {
+  archiverRegistre("sanitaire", donnees.sanitaire || [],
+    "Registre de suivi sanitaire", htmlSanitaire, 0);
 });
 
 // ===== Session 47 : archivage des chats =====
@@ -2497,7 +2716,9 @@ document.getElementById("formulaire-archiver-chat").addEventListener("submit", f
   const motif = document.getElementById("champ-archive-motif").value;
   const date = document.getElementById("champ-archive-date").value;
   const notes = document.getElementById("champ-archive-notes").value.trim();
-  if (!confirm("Archiver " + chat.nom + " ? Il sortira de la liste des chats, sa fiche restera dans l'Archive.")) return;
+  confirmerDansApp("Archiver",
+    "Archiver " + chat.nom + " ? Il sortira de la liste des chats, sa fiche restera dans l'Archive.",
+    "Archiver", function () {
   chat.archive = { motif: motif, date: date, notes: notes };
   sauvegarderDonnees(donnees);
   ajouterMouvementRegistre({
@@ -2512,27 +2733,50 @@ document.getElementById("formulaire-archiver-chat").addEventListener("submit", f
   afficherChats();
   remplirSelectChatsRdv();
   allerEcran("ecran-archive");
+    });
 });
 
 document.getElementById("bouton-desarchiver-chat").addEventListener("click", function () {
   const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
   if (!chat || !chat.archive) return;
-  if (!confirm("Désarchiver " + chat.nom + " ? Il reviendra dans la liste des chats.")) return;
+  confirmerDansApp("Désarchiver",
+    "Désarchiver " + chat.nom + " ? Il reviendra dans la liste des chats.",
+    "Désarchiver", function () {
   const motif = chat.archive.motif;
   const date = chat.archive.date;
   delete chat.archive;
-  donnees.registre = (donnees.registre || []).filter(function (m) {
-    return !(m.animalId === chat.id && m.sens === "sortie"
-      && m.motif === motif && m.date === date);
+  const ligneSortie = (donnees.registre || []).find(function (m) {
+    return m.animalId === chat.id && m.sens === "sortie"
+      && m.motif === motif && m.date === date;
   });
+  if (ligneSortie && ligneSortie.verrouillee) {
+    // Ligne verrouillée par un archivage semestriel : on ne la
+    // supprime pas, on inscrit une ligne d'annulation.
+    donnees.registre.push(Object.assign({}, ligneSortie, {
+      id: nouvelId("registre"),
+      date: new Date().toISOString().slice(0, 10),
+      sens: "entree", motif: "autre",
+      correctionDe: ligneSortie.id,
+      motifCorrection: "Annulation de la sortie du " + formaterDate(date)
+        + " : désarchivage de l'animal",
+      tiers: "", adresse: "", notes: ""
+    }));
+    delete donnees.registre[donnees.registre.length - 1].verrouillee;
+  } else {
+    donnees.registre = (donnees.registre || []).filter(function (m) {
+      return m !== ligneSortie;
+    });
+  }
   sauvegarderDonnees(donnees);
   afficherChats();
   remplirSelectChatsRdv();
   ouvrirFiche(chat.id);
+    });
 });
 
 // ===== Session 46 : registre des entrées et sorties =====
 let mouvementEnModification = null;
+let mouvementEnCorrection = null;
 function raceElevage() {
   return (donnees.parametres && donnees.parametres.race) || "British Shorthair";
 }
@@ -2580,9 +2824,33 @@ function descriptionAnimalRegistre(idAnimal) {
 
 function majPuceRegistre(idAnimal, puce) {
   if (!puce) return;
+  const verrouillees = [];
   (donnees.registre || []).forEach(function (m) {
-    if (m.animalId === idAnimal && !m.puce) m.puce = puce;
+    if (m.animalId === idAnimal && !m.puce) {
+      if (m.verrouillee) verrouillees.push(m);
+      else m.puce = puce;
+    }
   });
+  if (verrouillees.length) {
+    confirmerDansApp("Registre",
+      verrouillees.length + " ligne(s) du registre déjà archivée(s) 🔒 sans ce numéro "
+        + "d'identification. Créer une ligne de correction pour chacune ?",
+      "Créer les corrections", function () {
+    verrouillees.forEach(function (m) {
+      const correction = Object.assign({}, m, {
+        id: nouvelId("registre"),
+        date: new Date().toISOString().slice(0, 10),
+        puce: puce,
+        correctionDe: m.id,
+        motifCorrection: "Numéro d'identification renseigné après archivage"
+      });
+      delete correction.verrouillee;
+      donnees.registre.push(correction);
+    });
+    sauvegarderDonnees(donnees);
+    afficherRegistre();
+      });
+  }
 }
 
 function ajouterMouvementRegistre(mouvement) {
@@ -2592,8 +2860,11 @@ function ajouterMouvementRegistre(mouvement) {
   afficherRegistre();
 }
 
-function remplirFormulaireRegistre(m) {
-  mouvementEnModification = m.id;
+function remplirFormulaireRegistre(m, correction) {
+  mouvementEnModification = correction ? null : m.id;
+  mouvementEnCorrection = correction ? m.id : null;
+  document.getElementById("label-registre-motif-correction").hidden = !correction;
+  document.getElementById("champ-registre-motif-correction").value = "";
   document.getElementById("champ-registre-date").value = m.date;
   document.getElementById("champ-registre-sens").value = m.sens;
   document.getElementById("champ-registre-motif").value = m.motif;
@@ -2633,19 +2904,22 @@ function afficherRegistre() {
     texte.textContent = formaterDate(m.date) + " — "
       + (m.sens === "entree" ? "⬇ Entrée" : "⬆ Sortie")
       + " — " + (libelles[m.motif] || m.motif)
+      + (m.correctionDe ? " (correction)" : "")
       + " — " + m.nom
       + (m.tiers ? " — " + m.tiers : "")
       + (coordonneesTiersManquantes(m)
-        ? " — ⚠️ coordonnées du tiers à compléter" : "");
+        ? " — ⚠️ coordonnées du tiers à compléter" : "")
+      + (m.verrouillee ? " 🔒" : "");
     li.appendChild(texte);
     const boutonModifierMouvement = document.createElement("button");
     boutonModifierMouvement.textContent = "✏️";
-    boutonModifierMouvement.title = "Modifier";
+    boutonModifierMouvement.title = m.verrouillee
+      ? "Corriger (ligne verrouillée)" : "Modifier";
     boutonModifierMouvement.addEventListener("click", function () {
-      remplirFormulaireRegistre(m);
+      remplirFormulaireRegistre(m, !!m.verrouillee);
     });
     li.appendChild(boutonModifierMouvement);
-    if (coordonneesTiersManquantes(m)) {
+    if (coordonneesTiersManquantes(m) && !m.verrouillee) {
       const boutonCompleter = document.createElement("button");
       boutonCompleter.textContent = "Compléter";
       boutonCompleter.addEventListener("click", function () {
@@ -2658,14 +2932,17 @@ function afficherRegistre() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (!confirm("Supprimer cette ligne du registre ?")) return;
-      donnees.registre = donnees.registre.filter(function (x) { return x.id !== m.id; });
-      sauvegarderDonnees(donnees);
-      afficherRegistre();
+      confirmerDansApp("Supprimer", "Supprimer cette ligne du registre ?", "Supprimer", function () {
+        donnees.registre = donnees.registre.filter(function (x) { return x.id !== m.id; });
+        sauvegarderDonnees(donnees);
+        afficherRegistre();
+      });
     });
-    li.appendChild(boutonSupprimer);
+    if (!m.verrouillee) li.appendChild(boutonSupprimer);
     liste.appendChild(li);
   });
+  document.getElementById("registre-derniere-version").textContent =
+    texteDerniereVersion("entreesSorties");
   const select = document.getElementById("champ-registre-animal");
   select.innerHTML = '<option value="">Animal absent de la liste</option>';
   tousLesAnimaux().forEach(function (a) {
@@ -2682,11 +2959,11 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   const description = idAnimal ? descriptionAnimalRegistre(idAnimal) : null;
   const nom = description ? description.nom
     : document.getElementById("champ-registre-nom").value.trim();
-  if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  if (!nom) { informerDansApp("Choisis un animal ou saisis son nom."); return; }
   // À la création, la description de l'animal choisi remplit la ligne.
   // En modification, ce sont les champs du formulaire qui font foi :
   // la ligne du registre est un instantané, corrigeable champ par champ.
-  const enModification = !!mouvementEnModification;
+  const enModification = !!mouvementEnModification || !!mouvementEnCorrection;
   const valeursMouvement = {
     date: document.getElementById("champ-registre-date").value,
     sens: document.getElementById("champ-registre-sens").value,
@@ -2713,7 +2990,23 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
     adresse: document.getElementById("champ-registre-adresse").value.trim(),
     notes: document.getElementById("champ-registre-notes").value.trim()
   };
-  if (mouvementEnModification) {
+  if (mouvementEnCorrection) {
+    const motifCorrection = document.getElementById("champ-registre-motif-correction").value.trim();
+    if (!motifCorrection) { informerDansApp("Le motif de la correction est obligatoire."); return; }
+    const original = (donnees.registre || []).find(function (x) {
+      return x.id === mouvementEnCorrection;
+    });
+    const correction = Object.assign({}, original, valeursMouvement, {
+      date: new Date().toISOString().slice(0, 10),
+      correctionDe: mouvementEnCorrection,
+      motifCorrection: motifCorrection
+    });
+    delete correction.id;
+    delete correction.verrouillee;
+    mouvementEnCorrection = null;
+    ajouterMouvementRegistre(correction);
+    afficherTableauBord();
+  } else if (mouvementEnModification) {
     const mouvement = (donnees.registre || []).find(function (x) {
       return x.id === mouvementEnModification;
     });
@@ -2729,22 +3022,25 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   evenement.target.hidden = true;
 });
 
-document.getElementById("bouton-pdf-registre").addEventListener("click", function () {
+function htmlRegistre(version) {
   const mouvements = (donnees.registre || []).slice()
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   const libelles = {
     naissance: "Naissance", achat: "Achat", "don recu": "Don reçu",
     vente: "Vente", don: "Don", deces: "Décès", autre: "Autre"
   };
-  let html = "<p>Registre des entrées et sorties des animaux, édité le "
-    + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
+  let html = (version
+    ? enteteVersionArchivee("Registre des entrées et sorties", version, mouvements)
+    : "<p>Registre des entrées et sorties des animaux, édité le "
+      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>")
     + "<table><tr><th>Date</th><th>Sens</th><th>Motif</th><th>Animal</th>"
     + "<th>Race</th><th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
     + "<th>Statut reproducteur</th><th>Provenance / destination</th><th>Précisions</th></tr>";
   mouvements.forEach(function (m) {
     html += "<tr><td>" + formaterDate(m.date) + "</td>"
       + "<td>" + (m.sens === "entree" ? "Entrée" : "Sortie") + "</td>"
-      + "<td>" + echapperHtml(libelles[m.motif] || m.motif) + "</td>"
+      + "<td>" + echapperHtml(libelles[m.motif] || m.motif)
+      + (m.correctionDe ? " (correction)" : "") + "</td>"
       + "<td>Chat — " + echapperHtml(m.nom) + "</td>"
       + "<td>" + echapperHtml(m.race || raceElevage()) + "</td>"
       + "<td>" + (m.sexe === "femelle" ? "♀" : m.sexe === "male" ? "♂" : "") + "</td>"
@@ -2755,13 +3051,28 @@ document.getElementById("bouton-pdf-registre").addEventListener("click", functio
       + "<td>" + echapperHtml(libelleSterilise(m.sterilise)) + "</td>"
       + "<td>" + echapperHtml([m.tiers, m.adresse].filter(Boolean).join(", ")) + "</td>"
       + "<td>" + echapperHtml([
+          m.correctionDe ? "Correction de la ligne du "
+            + formaterDate(((donnees.registre || []).find(function (x) {
+                return x.id === m.correctionDe;
+              }) || {}).date || "") + " — motif : " + (m.motifCorrection || "") : "",
           m.mereNom ? "Mère : " + m.mereNom
             + (m.merePuce ? " (identification " + m.merePuce + ")" : "") : "",
           m.pereNom ? "Père : " + m.pereNom : "",
           m.notes || ""
         ].filter(Boolean).join(" — ")) + "</td></tr>";
   });
-  exporterPdf("Registre des entrées et sorties", html + "</table>", true);
+  return html + "</table>";
+}
+
+document.getElementById("bouton-pdf-registre").addEventListener("click", function () {
+  exporterPdf("Registre des entrées et sorties", htmlRegistre(null), true);
+});
+
+document.getElementById("bouton-archiver-registre").addEventListener("click", function () {
+  const lignes = donnees.registre || [];
+  archiverRegistre("entreesSorties", lignes,
+    "Registre des entrées et sorties", htmlRegistre,
+    lignes.filter(coordonneesTiersManquantes).length);
 });
 
 // ===== Session 26 : tableau de bord =====
@@ -2918,6 +3229,27 @@ function afficherTableauBord() {
       p.appendChild(lien);
       nbAlertes++;
     }
+  });
+  [["entreesSorties", donnees.registre, "Registre des entrées et sorties", "ecran-registre"],
+   ["sanitaire", donnees.sanitaire, "Registre sanitaire", "ecran-sanitaire"]
+  ].forEach(function (registre) {
+    if (!archivageDu(registre[1])) return;
+    const p = ligne(alertes, "", "alerte-orange");
+    const lien = document.createElement("button");
+    lien.type = "button";
+    lien.className = "lien-pesee";
+    lien.textContent = registre[2]
+      + " : version semestrielle à archiver ›";
+    lien.title = "Ouvrir le registre pour archiver";
+    lien.addEventListener("click", function () {
+      allerEcran(registre[3]);
+      const bouton = document.getElementById(
+        registre[0] === "sanitaire"
+          ? "bouton-archiver-sanitaire" : "bouton-archiver-registre");
+      if (bouton) bouton.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    p.appendChild(lien);
+    nbAlertes++;
   });
   if (typeof etatSynchro === "function"
       && etatSynchro().connecte && etatSynchro().reconnexionNecessaire) {
@@ -3132,6 +3464,8 @@ afficherCalendrier();
 remplirSelectChatsRdv();
 remplirParametres();
 afficherTableauBord();
+document.getElementById("version-app").textContent =
+  "Suivi Astres Félins — version " + VERSION_APP;
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
