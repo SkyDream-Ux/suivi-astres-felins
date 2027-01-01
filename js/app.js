@@ -2673,26 +2673,32 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   const nom = description ? description.nom
     : document.getElementById("champ-registre-nom").value.trim();
   if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  // À la création, la description de l'animal choisi remplit la ligne.
+  // En modification, ce sont les champs du formulaire qui font foi :
+  // la ligne du registre est un instantané, corrigeable champ par champ.
+  const enModification = !!mouvementEnModification;
   const valeursMouvement = {
     date: document.getElementById("champ-registre-date").value,
     sens: document.getElementById("champ-registre-sens").value,
     motif: document.getElementById("champ-registre-motif").value,
     animalId: idAnimal || "",
     nom: nom,
-    sexe: description ? description.sexe
-      : document.getElementById("champ-registre-sexe").value,
+    sexe: enModification || !description
+      ? document.getElementById("champ-registre-sexe").value : description.sexe,
     race: document.getElementById("champ-registre-race").value.trim()
       || (description ? description.race : raceElevage()),
-    robe: description ? description.robe
-      : document.getElementById("champ-registre-robe").value.trim(),
-    puce: description ? description.puce
-      : document.getElementById("champ-registre-puce").value.trim(),
-    naissance: description ? description.naissance
-      : document.getElementById("champ-registre-naissance").value,
-    ageInscription: description ? ""
-      : document.getElementById("champ-registre-age").value.trim(),
-    sterilise: document.getElementById("champ-registre-sterilise").value
-      || (description ? description.sterilise : ""),
+    robe: enModification || !description
+      ? document.getElementById("champ-registre-robe").value.trim() : description.robe,
+    puce: enModification || !description
+      ? document.getElementById("champ-registre-puce").value.trim() : description.puce,
+    naissance: enModification || !description
+      ? document.getElementById("champ-registre-naissance").value : description.naissance,
+    ageInscription: enModification || !description
+      ? document.getElementById("champ-registre-age").value.trim() : "",
+    sterilise: enModification
+      ? document.getElementById("champ-registre-sterilise").value
+      : (document.getElementById("champ-registre-sterilise").value
+        || (description ? description.sterilise : "")),
     tiers: document.getElementById("champ-registre-tiers").value.trim(),
     adresse: document.getElementById("champ-registre-adresse").value.trim(),
     notes: document.getElementById("champ-registre-notes").value.trim()
