@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.0.4";
+const VERSION_APP = "1.1.0";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -188,12 +188,11 @@ function afficherChats() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer " + chat.nom + " ?")) {
+      confirmerDansApp("Supprimer", "Supprimer " + chat.nom + " ?", "Supprimer", function () {
         donnees.chats = donnees.chats.filter(function (c) { return c.id !== chat.id; });
         sauvegarderDonnees(donnees);
-        if (!donnees.relevesHygrometrie) donnees.relevesHygrometrie = [];
-afficherChats();
-      }
+        afficherChats();
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -697,7 +696,7 @@ document.getElementById("bouton-enregistrer-notes").addEventListener("click", fu
   if (!chat) return;
   chat.notes = document.getElementById("fiche-notes").value;
   sauvegarderDonnees(donnees);
-  alert("Notes enregistrées pour " + chat.nom + ".");
+  informerDansApp("Notes enregistrées pour " + chat.nom + ".");
 });
 
 document.getElementById("bouton-retour-chats").addEventListener("click", function () {
@@ -931,14 +930,14 @@ function afficherPieces() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer la pièce " + piece.nom + " ?")) {
+      confirmerDansApp("Supprimer", "Supprimer la pièce " + piece.nom + " ?", "Supprimer", function () {
         donnees.pieces = donnees.pieces.filter(function (p) { return p.id !== piece.id; });
         // Nettoyer aussi ses relevés et tâches, pour ne pas laisser d'orphelins
         donnees.relevesTemperature = donnees.relevesTemperature.filter(function (r) { return r.pieceId !== piece.id; });
         donnees.tachesNettoyage = donnees.tachesNettoyage.filter(function (t) { return t.pieceId !== piece.id; });
         sauvegarderDonnees(donnees);
         afficherPieces();
-      }
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -1239,7 +1238,7 @@ formulairePortee.addEventListener("submit", function (evenement) {
     dateNaissance: document.getElementById("champ-portee-naissance").value
   };
   if (!valeurs.mereId) {
-    alert("Choisis une mère parmi tes chattes.");
+    informerDansApp("Choisis une mère parmi tes chattes.");
     return;
   }
 
@@ -1369,11 +1368,11 @@ function afficherPortees() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
       boutonSupprimer.addEventListener("click", function () {
-        if (confirm("Retirer ce chaton de la portée ?")) {
+        confirmerDansApp("Retirer", "Retirer ce chaton de la portée ?", "Retirer", function () {
           portee.chatons.splice(index, 1);
           sauvegarderDonnees(donnees);
           afficherPortees();
-        }
+        });
       });
       li.appendChild(boutonSupprimer);
 
@@ -1465,11 +1464,11 @@ function afficherPortees() {
     const boutonSupprimerPortee = document.createElement("button");
     boutonSupprimerPortee.textContent = "Supprimer la portée";
     boutonSupprimerPortee.addEventListener("click", function () {
-      if (confirm("Supprimer cette portée et ses chatons ?")) {
+      confirmerDansApp("Supprimer", "Supprimer cette portée et ses chatons ?", "Supprimer", function () {
         donnees.portees = donnees.portees.filter(function (p) { return p.id !== portee.id; });
         sauvegarderDonnees(donnees);
         afficherPortees();
-      }
+      });
     });
     actions.appendChild(boutonSupprimerPortee);
     corps.appendChild(actions);
@@ -1758,11 +1757,11 @@ function afficherCalendrier() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (confirm("Supprimer ce rendez-vous ?")) {
+      confirmerDansApp("Supprimer", "Supprimer ce rendez-vous ?", "Supprimer", function () {
         donnees.rendezVous = donnees.rendezVous.filter(function (r) { return r.id !== rdv.id; });
         sauvegarderDonnees(donnees);
         afficherCalendrier();
-      }
+      });
     });
     li.appendChild(boutonSupprimer);
 
@@ -2036,7 +2035,7 @@ document.getElementById("formulaire-parametres").addEventListener("submit", func
   };
   sauvegarderDonnees(donnees);
   appliquerParametres();
-  alert("Paramètres enregistrés.");
+  informerDansApp("Paramètres enregistrés.");
 });
 
 document.getElementById("bouton-exporter").addEventListener("click", function () {
@@ -2051,17 +2050,20 @@ document.getElementById("bouton-exporter").addEventListener("click", function ()
 document.getElementById("champ-importer").addEventListener("change", function (evenement) {
   const fichier = evenement.target.files[0];
   if (!fichier) return;
-  if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) return;
-  fichier.text().then(function (texte) {
-    try {
-      const importees = JSON.parse(texte);
-      if (!importees || !Array.isArray(importees.chats)) throw new Error("format");
-      localStorage.setItem(CLE, JSON.stringify(importees));
-      location.reload();
-    } catch (e) {
-      alert("Fichier de sauvegarde illisible.");
-    }
-  });
+  confirmerDansApp("Importer", "Remplacer toutes les données actuelles par cette sauvegarde ?",
+    "Remplacer", function () {
+      fichier.text().then(function (texte) {
+        try {
+          const importees = JSON.parse(texte);
+          if (!importees || !Array.isArray(importees.chats)) throw new Error("format");
+          localStorage.setItem(CLE, JSON.stringify(importees));
+          location.reload();
+        } catch (e) {
+          informerDansApp("Fichier de sauvegarde illisible.");
+        }
+      });
+    });
+  evenement.target.value = "";
 });
 
 function echapperHtml(texte) {
@@ -2073,7 +2075,7 @@ function exporterPdf(titre, corpsHtml, paysage, fenetrePreouverte) {
   const p = donnees.parametres || {};
   const fenetre = fenetrePreouverte || window.open("", "_blank");
   if (!fenetre) {
-    alert("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
+    informerDansApp("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
     return;
   }
   fenetre.document.write("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>"
@@ -2270,54 +2272,59 @@ document.getElementById("bouton-promouvoir-chaton").addEventListener("click", fu
   const portee = donnees.portees.find(function (p) { return p.id === porteeAffichee; });
   const chaton = trouverChaton();
   if (!portee || !chaton) return;
-  if (chaton.promu) { alert("Ce chaton est déjà promu."); return; }
+  if (chaton.promu) { informerDansApp("Ce chaton est déjà promu."); return; }
   if (chaton.statut !== "garde") {
-    alert("Pour promouvoir un chaton, son statut doit être « gardé par l'élevage ».");
+    informerDansApp("Pour promouvoir un chaton, son statut doit être « gardé par l'élevage ».");
     return;
   }
   const statutRepro = chaton.sexe === "femelle" ? "reproductrice" : "reproducteur";
-  const choix = prompt("Promouvoir " + (chaton.nom || "ce chaton") + " en :\n"
-    + "1 = " + statutRepro + "\n2 = compagnie\n\nTape 1 ou 2 :", "1");
-  if (choix === null) return;
-  if (choix.trim() !== "1" && choix.trim() !== "2") {
-    alert("Choix non reconnu, promotion annulée.");
-    return;
-  }
-  const statut = choix.trim() === "2" ? "compagnie" : statutRepro;
-  if (!confirm("Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
-    + " ? Il restera visible, grisé, dans sa portée.")) return;
-  donnees.chats.push({
-    id: chaton.id,
-    nom: chaton.nom || "Chaton",
-    sexe: chaton.sexe,
-    dateNaissance: portee.dateNaissance,
-    robe: chaton.robe || "",
-    statut: statut,
-    puce: chaton.puce || "",
-    mereNom: nomChat(portee.mereId),
-    pereNom: portee.pereNom || "",
-    notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
-      + " de " + nomChat(portee.mereId) + "."
-  });
-  chaton.promu = true;
-  sauvegarderDonnees(donnees);
-  afficherChats();
-  afficherPortees();
-  remplirSelectMeres();
-  remplirSelectChatsRdv();
-  alert((chaton.nom || "Le chaton") + " est maintenant dans la liste des chats, en " + statut + ".");
+  const promouvoir = function (statut) {
+    confirmerDansApp("Promouvoir",
+      "Promouvoir " + (chaton.nom || "ce chaton") + " en " + statut
+        + " ? Il restera visible, grisé, dans sa portée.",
+      "Promouvoir", function () {
+        donnees.chats.push({
+          id: chaton.id,
+          nom: chaton.nom || "Chaton",
+          sexe: chaton.sexe,
+          dateNaissance: portee.dateNaissance,
+          robe: chaton.robe || "",
+          statut: statut,
+          puce: chaton.puce || "",
+          mereNom: nomChat(portee.mereId),
+          pereNom: portee.pereNom || "",
+          notes: "Né dans la portée" + (portee.numero ? " " + portee.numero : "")
+            + " de " + nomChat(portee.mereId) + "."
+        });
+        chaton.promu = true;
+        sauvegarderDonnees(donnees);
+        afficherChats();
+        afficherPortees();
+        remplirSelectMeres();
+        remplirSelectChatsRdv();
+        informerDansApp((chaton.nom || "Le chaton")
+          + " est maintenant dans la liste des chats, en " + statut + ".");
+      });
+  };
+  choisirDansApp("Promouvoir",
+    "Promouvoir " + (chaton.nom || "ce chaton") + " en :",
+    [
+      { libelle: statutRepro, action: function () { promouvoir(statutRepro); } },
+      { libelle: "compagnie", action: function () { promouvoir("compagnie"); } }
+    ]);
 });
-
 
 document.getElementById("bouton-puce-chaton").addEventListener("click", function () {
   const chaton = trouverChaton();
   if (!chaton) return;
-  const valeur = prompt("Numéro de puce de " + (chaton.nom || "ce chaton") + " :", chaton.puce || "");
-  if (valeur === null) return;
-  chaton.puce = valeur.trim();
-  majPuceRegistre(chaton.id, chaton.puce);
-  sauvegarderDonnees(donnees);
-  ouvrirFicheChaton(porteeAffichee, chatonAffiche);
+  demanderDansApp("Numéro de puce",
+    "Numéro de puce de " + (chaton.nom || "ce chaton") + " :",
+    chaton.puce || "", function (valeur) {
+      chaton.puce = valeur.trim();
+      majPuceRegistre(chaton.id, chaton.puce);
+      sauvegarderDonnees(donnees);
+      ouvrirFicheChaton(porteeAffichee, chatonAffiche);
+    });
 });
 
 
@@ -2367,10 +2374,10 @@ function texteDerniereVersion(cle) {
     + (derniere.nombreLignes > 1 ? "s" : "") + "). À conserver 3 ans.";
 }
 
-// Confirmation dans l'app plutôt que boîte du navigateur : le clic
-// sur « Archiver » de la fenêtre est un vrai geste utilisateur, donc
-// l'onglet du PDF s'ouvre ensuite sans être bloqué comme un popup.
-function confirmerDansApp(titre, message, libelleConfirmer, action) {
+// Fenêtres de l'app, à la place des confirm/alert/prompt du
+// navigateur. Le clic sur le bouton de la fenêtre est un vrai geste
+// utilisateur : un onglet ouvert ensuite n'est pas bloqué en popup.
+function fenetreApp(titre, message, boutons, champ) {
   const voile = document.createElement("div");
   voile.className = "voile-confirmation";
   const boite = document.createElement("div");
@@ -2379,34 +2386,68 @@ function confirmerDansApp(titre, message, libelleConfirmer, action) {
   titreEl.textContent = titre;
   const messageEl = document.createElement("p");
   messageEl.textContent = message;
-  const actions = document.createElement("div");
-  actions.className = "actions-confirmation";
-  const boutonAnnuler = document.createElement("button");
-  boutonAnnuler.type = "button";
-  boutonAnnuler.textContent = "Annuler";
-  boutonAnnuler.addEventListener("click", function () { voile.remove(); });
-  const boutonConfirmer = document.createElement("button");
-  boutonConfirmer.type = "button";
-  boutonConfirmer.className = "bouton-confirmer";
-  boutonConfirmer.textContent = libelleConfirmer;
-  boutonConfirmer.addEventListener("click", function () {
-    voile.remove();
-    action();
-  });
-  actions.appendChild(boutonAnnuler);
-  actions.appendChild(boutonConfirmer);
   boite.appendChild(titreEl);
   boite.appendChild(messageEl);
+  let saisie = null;
+  if (champ) {
+    saisie = document.createElement("input");
+    saisie.type = "text";
+    saisie.value = champ.valeur || "";
+    if (champ.inputmode) saisie.inputMode = champ.inputmode;
+    saisie.className = "saisie-confirmation";
+    boite.appendChild(saisie);
+  }
+  const actions = document.createElement("div");
+  actions.className = "actions-confirmation";
+  boutons.forEach(function (bouton) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = bouton.libelle;
+    if (bouton.principal) el.className = "bouton-confirmer";
+    el.addEventListener("click", function () {
+      voile.remove();
+      if (bouton.action) bouton.action(saisie ? saisie.value : null);
+    });
+    actions.appendChild(el);
+  });
   boite.appendChild(actions);
   voile.appendChild(boite);
   voile.addEventListener("click", function (evenement) {
     if (evenement.target === voile) voile.remove();
   });
   document.body.appendChild(voile);
+  if (saisie) saisie.focus();
+}
+
+function confirmerDansApp(titre, message, libelleConfirmer, action) {
+  fenetreApp(titre, message, [
+    { libelle: "Annuler" },
+    { libelle: libelleConfirmer, principal: true, action: action }
+  ]);
+}
+
+function informerDansApp(message) {
+  fenetreApp("Astres Félins", message, [
+    { libelle: "OK", principal: true }
+  ]);
+}
+
+function demanderDansApp(titre, message, valeur, action) {
+  fenetreApp(titre, message, [
+    { libelle: "Annuler" },
+    { libelle: "Valider", principal: true, action: action }
+  ], { valeur: valeur, inputmode: "numeric" });
+}
+
+function choisirDansApp(titre, message, choix) {
+  fenetreApp(titre, message,
+    choix.map(function (c) {
+      return { libelle: c.libelle, principal: true, action: c.action };
+    }).concat([{ libelle: "Annuler" }]));
 }
 
 function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) {
-  if (!lignes.length) { alert("Le registre est vide, rien à archiver."); return; }
+  if (!lignes.length) { informerDansApp("Le registre est vide, rien à archiver."); return; }
   const message = (nbIncompletes > 0
       ? "⚠️ " + nbIncompletes + " ligne(s) incomplète(s) (coordonnées du "
         + "tiers manquantes) : une fois archivées, elles ne pourront plus "
@@ -2523,10 +2564,11 @@ function afficherSanitaire() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (!confirm("Supprimer cet événement du registre sanitaire ?")) return;
-      donnees.sanitaire = donnees.sanitaire.filter(function (x) { return x.id !== e.id; });
-      sauvegarderDonnees(donnees);
-      afficherSanitaire();
+      confirmerDansApp("Supprimer", "Supprimer cet événement du registre sanitaire ?", "Supprimer", function () {
+        donnees.sanitaire = donnees.sanitaire.filter(function (x) { return x.id !== e.id; });
+        sauvegarderDonnees(donnees);
+        afficherSanitaire();
+      });
     });
     if (!e.verrouillee) li.appendChild(boutonSupprimer);
     liste.appendChild(li);
@@ -2549,7 +2591,7 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
   const description = idAnimal ? descriptionAnimalRegistre(idAnimal) : null;
   const nom = description ? description.nom
     : document.getElementById("champ-sanitaire-nom").value.trim();
-  if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  if (!nom) { informerDansApp("Choisis un animal ou saisis son nom."); return; }
   const valeurs = {
     date: document.getElementById("champ-sanitaire-date").value,
     type: document.getElementById("champ-sanitaire-type").value,
@@ -2563,7 +2605,7 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
   };
   if (evenementSanitaireEnCorrection) {
     const motifCorrection = document.getElementById("champ-sanitaire-motif-correction").value.trim();
-    if (!motifCorrection) { alert("Le motif de la correction est obligatoire."); return; }
+    if (!motifCorrection) { informerDansApp("Le motif de la correction est obligatoire."); return; }
     const original = (donnees.sanitaire || []).find(function (x) {
       return x.id === evenementSanitaireEnCorrection;
     });
@@ -2674,7 +2716,9 @@ document.getElementById("formulaire-archiver-chat").addEventListener("submit", f
   const motif = document.getElementById("champ-archive-motif").value;
   const date = document.getElementById("champ-archive-date").value;
   const notes = document.getElementById("champ-archive-notes").value.trim();
-  if (!confirm("Archiver " + chat.nom + " ? Il sortira de la liste des chats, sa fiche restera dans l'Archive.")) return;
+  confirmerDansApp("Archiver",
+    "Archiver " + chat.nom + " ? Il sortira de la liste des chats, sa fiche restera dans l'Archive.",
+    "Archiver", function () {
   chat.archive = { motif: motif, date: date, notes: notes };
   sauvegarderDonnees(donnees);
   ajouterMouvementRegistre({
@@ -2689,12 +2733,15 @@ document.getElementById("formulaire-archiver-chat").addEventListener("submit", f
   afficherChats();
   remplirSelectChatsRdv();
   allerEcran("ecran-archive");
+    });
 });
 
 document.getElementById("bouton-desarchiver-chat").addEventListener("click", function () {
   const chat = donnees.chats.find(function (c) { return c.id === chatAffiche; });
   if (!chat || !chat.archive) return;
-  if (!confirm("Désarchiver " + chat.nom + " ? Il reviendra dans la liste des chats.")) return;
+  confirmerDansApp("Désarchiver",
+    "Désarchiver " + chat.nom + " ? Il reviendra dans la liste des chats.",
+    "Désarchiver", function () {
   const motif = chat.archive.motif;
   const date = chat.archive.date;
   delete chat.archive;
@@ -2724,6 +2771,7 @@ document.getElementById("bouton-desarchiver-chat").addEventListener("click", fun
   afficherChats();
   remplirSelectChatsRdv();
   ouvrirFiche(chat.id);
+    });
 });
 
 // ===== Session 46 : registre des entrées et sorties =====
@@ -2783,9 +2831,11 @@ function majPuceRegistre(idAnimal, puce) {
       else m.puce = puce;
     }
   });
-  if (verrouillees.length && confirm(verrouillees.length
-      + " ligne(s) du registre déjà archivée(s) 🔒 sans ce numéro "
-      + "d'identification. Créer une ligne de correction pour chacune ?")) {
+  if (verrouillees.length) {
+    confirmerDansApp("Registre",
+      verrouillees.length + " ligne(s) du registre déjà archivée(s) 🔒 sans ce numéro "
+        + "d'identification. Créer une ligne de correction pour chacune ?",
+      "Créer les corrections", function () {
     verrouillees.forEach(function (m) {
       const correction = Object.assign({}, m, {
         id: nouvelId("registre"),
@@ -2797,6 +2847,9 @@ function majPuceRegistre(idAnimal, puce) {
       delete correction.verrouillee;
       donnees.registre.push(correction);
     });
+    sauvegarderDonnees(donnees);
+    afficherRegistre();
+      });
   }
 }
 
@@ -2879,10 +2932,11 @@ function afficherRegistre() {
     boutonSupprimer.className = "bouton-supprimer";
     boutonSupprimer.title = "Supprimer";
     boutonSupprimer.addEventListener("click", function () {
-      if (!confirm("Supprimer cette ligne du registre ?")) return;
-      donnees.registre = donnees.registre.filter(function (x) { return x.id !== m.id; });
-      sauvegarderDonnees(donnees);
-      afficherRegistre();
+      confirmerDansApp("Supprimer", "Supprimer cette ligne du registre ?", "Supprimer", function () {
+        donnees.registre = donnees.registre.filter(function (x) { return x.id !== m.id; });
+        sauvegarderDonnees(donnees);
+        afficherRegistre();
+      });
     });
     if (!m.verrouillee) li.appendChild(boutonSupprimer);
     liste.appendChild(li);
@@ -2905,7 +2959,7 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   const description = idAnimal ? descriptionAnimalRegistre(idAnimal) : null;
   const nom = description ? description.nom
     : document.getElementById("champ-registre-nom").value.trim();
-  if (!nom) { alert("Choisis un animal ou saisis son nom."); return; }
+  if (!nom) { informerDansApp("Choisis un animal ou saisis son nom."); return; }
   // À la création, la description de l'animal choisi remplit la ligne.
   // En modification, ce sont les champs du formulaire qui font foi :
   // la ligne du registre est un instantané, corrigeable champ par champ.
@@ -2938,7 +2992,7 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
   };
   if (mouvementEnCorrection) {
     const motifCorrection = document.getElementById("champ-registre-motif-correction").value.trim();
-    if (!motifCorrection) { alert("Le motif de la correction est obligatoire."); return; }
+    if (!motifCorrection) { informerDansApp("Le motif de la correction est obligatoire."); return; }
     const original = (donnees.registre || []).find(function (x) {
       return x.id === mouvementEnCorrection;
     });

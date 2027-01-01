@@ -657,3 +657,13 @@ header {
   border-color: #e67e22;
   font-weight: bold;
 }
+.saisie-confirmation {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-top: 8px;
+  border: 1px solid #d8c9b8;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.actions-confirmation { flex-wrap: wrap; }
