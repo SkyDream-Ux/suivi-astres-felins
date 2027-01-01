@@ -207,6 +207,7 @@ function commencerModification(chat) {
   document.getElementById("champ-robe").value = chat.robe || "";
   document.getElementById("champ-puce").value = chat.puce || "";
   document.getElementById("champ-statut").value = chat.statut;
+  document.getElementById("champ-sterilise").value = chat.sterilise || "";
   document.getElementById("titre-formulaire").textContent = "Modifier " + chat.nom;
   document.getElementById("bouton-valider").textContent = "Enregistrer";
   document.getElementById("bouton-annuler").hidden = false;
@@ -223,7 +224,8 @@ formulaire.addEventListener("submit", function (evenement) {
     dateNaissance: document.getElementById("champ-naissance").value,
     robe: document.getElementById("champ-robe").value.trim(),
     puce: document.getElementById("champ-puce").value.trim(),
-    statut: document.getElementById("champ-statut").value
+    statut: document.getElementById("champ-statut").value,
+    sterilise: document.getElementById("champ-sterilise").value
   };
 
   if (chatEnModification) {
@@ -238,9 +240,9 @@ formulaire.addEventListener("submit", function (evenement) {
         date: new Date().toISOString().slice(0, 10),
         sens: "entree", motif: "achat",
         animalId: valeurs.id, nom: valeurs.nom,
-        sexe: valeurs.sexe, robe: valeurs.robe || "",
+        sexe: valeurs.sexe, robe: valeurs.robe || "", race: raceElevage(),
         puce: valeurs.puce || "", naissance: valeurs.dateNaissance || "",
-        sterilise: valeurs.statut === "compagnie" || valeurs.statut === "retraite" ? "oui" : "non",
+        sterilise: valeurs.sterilise || "",
         tiers: "", adresse: "", notes: ""
       });
     }, 0);
@@ -295,7 +297,8 @@ function ouvrirFiche(id) {
     ["Robe", chat.robe || "non renseignée"],
     ["Naissance", formaterDate(chat.dateNaissance)],
     ["Âge", calculerAge(chat.dateNaissance) || "inconnu"],
-    ["Puce", chat.puce || "non renseignée"]
+    ["Puce", chat.puce || "non renseignée"],
+    ["Statut reproducteur", libelleSterilise(chat.sterilise)]
   ];
   if (chat.mereNom || chat.pereNom) {
     lignes.push(["Mère", chat.mereNom || "inconnue"]);
@@ -429,7 +432,7 @@ function genererBilan(idAnimal, zone, jours, debut, fin, typeAnimal) {
 document.querySelectorAll(".bouton-bilan").forEach(function (bouton) {
   bouton.addEventListener("click", function () {
     const zone = document.querySelector('.zone-bilan[data-animal="' + bouton.dataset.animal + '"]');
-    zone.classList.toggle("ouverte");
+    if (zone) zone.classList.toggle("ouverte");
   });
 });
 
@@ -1335,7 +1338,7 @@ function afficherPortees() {
             sens: "sortie", motif: "vente",
             animalId: chaton.id,
             nom: chaton.nom || "Chaton",
-            sexe: chaton.sexe, robe: chaton.robe || "",
+            sexe: chaton.sexe, robe: chaton.robe || "", race: raceElevage(),
             puce: chaton.puce || "", naissance: portee.dateNaissance,
             sterilise: "non", tiers: "", adresse: "", notes: ""
           });
@@ -1397,13 +1400,21 @@ function afficherPortees() {
       };
       portee.chatons.push(nouveauChaton);
       sauvegarderDonnees(donnees);
+      const mere = donnees.chats.find(function (c) { return c.id === portee.mereId; });
+      const pere = portee.pereId
+        ? donnees.chats.find(function (c) { return c.id === portee.pereId; }) : null;
       ajouterMouvementRegistre({
         date: portee.dateNaissance,
         sens: "entree", motif: "naissance",
         animalId: nouveauChaton.id,
         nom: nouveauChaton.nom || "Chaton",
-        sexe: nouveauChaton.sexe, robe: nouveauChaton.robe,
+        sexe: nouveauChaton.sexe, robe: nouveauChaton.robe, race: raceElevage(),
         puce: "", naissance: portee.dateNaissance, sterilise: "non",
+        mereNom: mere ? mere.nom : nomChat(portee.mereId),
+        merePuce: mere ? (mere.puce || "") : "",
+        pereNom: pere ? pere.nom
+          : (portee.pereNom ? portee.pereNom
+            + (portee.pereElevage ? " (" + portee.pereElevage + ")" : "") : ""),
         tiers: "Né à l'élevage, portée de " + nomChat(portee.mereId),
         adresse: "", notes: ""
       });
@@ -1986,6 +1997,7 @@ function remplirParametres() {
   const p = donnees.parametres || {};
   document.getElementById("champ-param-nom").value = p.nom || "";
   document.getElementById("champ-param-contact").value = p.contact || "";
+  document.getElementById("champ-param-race").value = p.race || "";
   document.getElementById("champ-param-veterinaire").value = p.veterinaire || "";
   document.getElementById("champ-param-veterinaire-tel").value = p.veterinaireTel || "";
   document.getElementById("champ-param-veterinaire-email").value = p.veterinaireEmail || "";
@@ -1999,6 +2011,7 @@ document.getElementById("formulaire-parametres").addEventListener("submit", func
   donnees.parametres = {
     nom: document.getElementById("champ-param-nom").value.trim(),
     contact: document.getElementById("champ-param-contact").value.trim(),
+    race: document.getElementById("champ-param-race").value.trim(),
     veterinaire: document.getElementById("champ-param-veterinaire").value.trim(),
     veterinaireTel: document.getElementById("champ-param-veterinaire-tel").value.trim(),
     veterinaireEmail: document.getElementById("champ-param-veterinaire-email").value.trim(),
@@ -2286,6 +2299,7 @@ document.getElementById("bouton-puce-chaton").addEventListener("click", function
   const valeur = prompt("Numéro de puce de " + (chaton.nom || "ce chaton") + " :", chaton.puce || "");
   if (valeur === null) return;
   chaton.puce = valeur.trim();
+  majPuceRegistre(chaton.id, chaton.puce);
   sauvegarderDonnees(donnees);
   ouvrirFicheChaton(porteeAffichee, chatonAffiche);
 });
@@ -2479,9 +2493,9 @@ document.getElementById("formulaire-archiver-chat").addEventListener("submit", f
   ajouterMouvementRegistre({
     date: date, sens: "sortie", motif: motif,
     animalId: chat.id, nom: chat.nom,
-    sexe: chat.sexe, robe: chat.robe || "",
+    sexe: chat.sexe, robe: chat.robe || "", race: chat.race || raceElevage(),
     puce: chat.puce || "", naissance: chat.dateNaissance || "",
-    sterilise: chat.statut === "compagnie" || chat.statut === "retraite" ? "oui" : "non",
+    sterilise: chat.sterilise || "",
     tiers: "", adresse: "", notes: notes
   });
   evenement.target.hidden = true;
@@ -2509,13 +2523,35 @@ document.getElementById("bouton-desarchiver-chat").addEventListener("click", fun
 
 // ===== Session 46 : registre des entrées et sorties =====
 let mouvementEnModification = null;
+function raceElevage() {
+  return (donnees.parametres && donnees.parametres.race) || "British Shorthair";
+}
+
+function libelleSterilise(valeur) {
+  return {
+    "non": "Non stérilisé",
+    "chirurgical": "Stérilisé chirurgicalement",
+    "chimique": "Stérilisé chimiquement",
+    "oui": "Stérilisé"
+  }[valeur] || "Non renseigné";
+}
+
+// Coordonnées du tiers obligatoires : provenance à l'entrée
+// (hors naissance à l'élevage), destination à la vente ou au don.
+function coordonneesTiersManquantes(m) {
+  const tiersRequis = (m.sens === "entree" && m.motif !== "naissance")
+    || m.motif === "vente" || m.motif === "don";
+  return tiersRequis && (!m.tiers || !m.adresse);
+}
+
 function descriptionAnimalRegistre(idAnimal) {
   const chat = donnees.chats.find(function (c) { return c.id === idAnimal; });
   if (chat) {
     return {
       nom: chat.nom, sexe: chat.sexe, robe: chat.robe || "",
+      race: chat.race || raceElevage(),
       puce: chat.puce || "", naissance: chat.dateNaissance || "",
-      sterilise: chat.statut === "compagnie" || chat.statut === "retraite" ? "oui" : "non"
+      sterilise: chat.sterilise || ""
     };
   }
   for (const portee of donnees.portees) {
@@ -2523,6 +2559,7 @@ function descriptionAnimalRegistre(idAnimal) {
     if (chaton) {
       return {
         nom: chaton.nom || "Chaton", sexe: chaton.sexe, robe: chaton.robe || "",
+        race: raceElevage(),
         puce: chaton.puce || "", naissance: portee.dateNaissance || "",
         sterilise: "non"
       };
@@ -2531,11 +2568,41 @@ function descriptionAnimalRegistre(idAnimal) {
   return null;
 }
 
+function majPuceRegistre(idAnimal, puce) {
+  if (!puce) return;
+  (donnees.registre || []).forEach(function (m) {
+    if (m.animalId === idAnimal && !m.puce) m.puce = puce;
+  });
+}
+
 function ajouterMouvementRegistre(mouvement) {
   if (!donnees.registre) donnees.registre = [];
   donnees.registre.push(Object.assign({ id: nouvelId("registre") }, mouvement));
   sauvegarderDonnees(donnees);
   afficherRegistre();
+}
+
+function remplirFormulaireRegistre(m) {
+  mouvementEnModification = m.id;
+  document.getElementById("champ-registre-date").value = m.date;
+  document.getElementById("champ-registre-sens").value = m.sens;
+  document.getElementById("champ-registre-motif").value = m.motif;
+  document.getElementById("champ-registre-animal").value = m.animalId || "";
+  document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
+  document.getElementById("champ-registre-sexe").value = m.sexe || "";
+  document.getElementById("champ-registre-race").value = m.race || raceElevage();
+  document.getElementById("champ-registre-robe").value = m.robe || "";
+  document.getElementById("champ-registre-puce").value = m.puce || "";
+  document.getElementById("champ-registre-naissance").value = m.naissance || "";
+  document.getElementById("champ-registre-age").value = m.ageInscription || "";
+  document.getElementById("champ-registre-sterilise").value =
+    ["non", "chirurgical", "chimique"].includes(m.sterilise) ? m.sterilise : "";
+  document.getElementById("champ-registre-tiers").value = m.tiers || "";
+  document.getElementById("champ-registre-adresse").value = m.adresse || "";
+  document.getElementById("champ-registre-notes").value = m.notes || "";
+  const formulaireRegistre = document.getElementById("formulaire-registre");
+  formulaireRegistre.hidden = false;
+  formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function afficherRegistre() {
@@ -2558,43 +2625,21 @@ function afficherRegistre() {
       + " — " + (libelles[m.motif] || m.motif)
       + " — " + m.nom
       + (m.tiers ? " — " + m.tiers : "")
-      + (!m.tiers && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
+      + (coordonneesTiersManquantes(m)
         ? " — ⚠️ coordonnées du tiers à compléter" : "");
     li.appendChild(texte);
     const boutonModifierMouvement = document.createElement("button");
     boutonModifierMouvement.textContent = "✏️";
     boutonModifierMouvement.title = "Modifier";
     boutonModifierMouvement.addEventListener("click", function () {
-      mouvementEnModification = m.id;
-      document.getElementById("champ-registre-date").value = m.date;
-      document.getElementById("champ-registre-sens").value = m.sens;
-      document.getElementById("champ-registre-motif").value = m.motif;
-      document.getElementById("champ-registre-animal").value = m.animalId || "";
-      document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
-      document.getElementById("champ-registre-tiers").value = m.tiers || "";
-      document.getElementById("champ-registre-adresse").value = m.adresse || "";
-      document.getElementById("champ-registre-notes").value = m.notes || "";
-      const formulaireRegistre = document.getElementById("formulaire-registre");
-      formulaireRegistre.hidden = false;
-      formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      remplirFormulaireRegistre(m);
     });
     li.appendChild(boutonModifierMouvement);
-    if ((!m.tiers || !m.adresse) && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")) {
+    if (coordonneesTiersManquantes(m)) {
       const boutonCompleter = document.createElement("button");
       boutonCompleter.textContent = "Compléter";
       boutonCompleter.addEventListener("click", function () {
-        mouvementEnModification = m.id;
-        document.getElementById("champ-registre-date").value = m.date;
-        document.getElementById("champ-registre-sens").value = m.sens;
-        document.getElementById("champ-registre-motif").value = m.motif;
-        document.getElementById("champ-registre-animal").value = m.animalId || "";
-        document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
-        document.getElementById("champ-registre-tiers").value = m.tiers || "";
-        document.getElementById("champ-registre-adresse").value = m.adresse || "";
-        document.getElementById("champ-registre-notes").value = m.notes || "";
-        const formulaireRegistre = document.getElementById("formulaire-registre");
-        formulaireRegistre.hidden = false;
-        formulaireRegistre.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        remplirFormulaireRegistre(m);
       });
       li.appendChild(boutonCompleter);
     }
@@ -2634,11 +2679,20 @@ document.getElementById("formulaire-registre").addEventListener("submit", functi
     motif: document.getElementById("champ-registre-motif").value,
     animalId: idAnimal || "",
     nom: nom,
-    sexe: description ? description.sexe : "",
-    robe: description ? description.robe : "",
-    puce: description ? description.puce : "",
-    naissance: description ? description.naissance : "",
-    sterilise: description ? description.sterilise : "",
+    sexe: description ? description.sexe
+      : document.getElementById("champ-registre-sexe").value,
+    race: document.getElementById("champ-registre-race").value.trim()
+      || (description ? description.race : raceElevage()),
+    robe: description ? description.robe
+      : document.getElementById("champ-registre-robe").value.trim(),
+    puce: description ? description.puce
+      : document.getElementById("champ-registre-puce").value.trim(),
+    naissance: description ? description.naissance
+      : document.getElementById("champ-registre-naissance").value,
+    ageInscription: description ? ""
+      : document.getElementById("champ-registre-age").value.trim(),
+    sterilise: document.getElementById("champ-registre-sterilise").value
+      || (description ? description.sterilise : ""),
     tiers: document.getElementById("champ-registre-tiers").value.trim(),
     adresse: document.getElementById("champ-registre-adresse").value.trim(),
     notes: document.getElementById("champ-registre-notes").value.trim()
@@ -2669,20 +2723,27 @@ document.getElementById("bouton-pdf-registre").addEventListener("click", functio
   let html = "<p>Registre des entrées et sorties des animaux, édité le "
     + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
     + "<table><tr><th>Date</th><th>Sens</th><th>Motif</th><th>Animal</th>"
-    + "<th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
-    + "<th>Stérilisé</th><th>Provenance / destination</th><th>Précisions</th></tr>";
+    + "<th>Race</th><th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
+    + "<th>Statut reproducteur</th><th>Provenance / destination</th><th>Précisions</th></tr>";
   mouvements.forEach(function (m) {
     html += "<tr><td>" + formaterDate(m.date) + "</td>"
       + "<td>" + (m.sens === "entree" ? "Entrée" : "Sortie") + "</td>"
       + "<td>" + echapperHtml(libelles[m.motif] || m.motif) + "</td>"
       + "<td>Chat — " + echapperHtml(m.nom) + "</td>"
+      + "<td>" + echapperHtml(m.race || raceElevage()) + "</td>"
       + "<td>" + (m.sexe === "femelle" ? "♀" : m.sexe === "male" ? "♂" : "") + "</td>"
       + "<td>" + echapperHtml(m.robe || "") + "</td>"
       + "<td>" + echapperHtml(m.puce || "non renseignée") + "</td>"
-      + "<td>" + (m.naissance ? formaterDate(m.naissance) : "") + "</td>"
-      + "<td>" + echapperHtml(m.sterilise || "") + "</td>"
+      + "<td>" + (m.naissance ? formaterDate(m.naissance)
+        : echapperHtml(m.ageInscription || "")) + "</td>"
+      + "<td>" + echapperHtml(libelleSterilise(m.sterilise)) + "</td>"
       + "<td>" + echapperHtml([m.tiers, m.adresse].filter(Boolean).join(", ")) + "</td>"
-      + "<td>" + echapperHtml(m.notes || "") + "</td></tr>";
+      + "<td>" + echapperHtml([
+          m.mereNom ? "Mère : " + m.mereNom
+            + (m.merePuce ? " (identification " + m.merePuce + ")" : "") : "",
+          m.pereNom ? "Père : " + m.pereNom : "",
+          m.notes || ""
+        ].filter(Boolean).join(" — ")) + "</td></tr>";
   });
   exporterPdf("Registre des entrées et sorties", html + "</table>", true);
 });
@@ -2829,8 +2890,7 @@ function afficherTableauBord() {
 
   (donnees.registre || []).forEach(function (m) {
     const jours = Math.round((new Date(aujourdHui) - new Date(m.date)) / 86400000);
-    if ((!m.tiers || !m.adresse) && (m.motif === "vente" || m.motif === "don" || m.motif === "achat")
-        && jours >= 0) {
+    if (coordonneesTiersManquantes(m) && jours >= 0) {
       const p = ligne(alertes, "", "alerte-orange");
       const lien = document.createElement("button");
       lien.type = "button";

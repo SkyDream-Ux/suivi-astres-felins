@@ -77,6 +77,14 @@
             <option value="retraite">Retraité</option>
             </select>
         </label>
+        <label>Statut reproducteur
+            <select id="champ-sterilise">
+            <option value="">Non renseigné</option>
+            <option value="non">Non stérilisé</option>
+            <option value="chirurgical">Stérilisé chirurgicalement</option>
+            <option value="chimique">Stérilisé chimiquement</option>
+            </select>
+        </label>
         <button type="submit" id="bouton-valider">Ajouter</button>
         <button type="button" id="bouton-annuler" hidden>Annuler la modification</button>
         </form>
@@ -394,13 +402,43 @@
             <label>Nom de l'animal (si absent de la liste)
                 <input type="text" id="champ-registre-nom" placeholder="Nom">
             </label>
+            <label>Sexe (si absent de la liste)
+                <select id="champ-registre-sexe">
+                    <option value="">Non renseigné</option>
+                    <option value="femelle">Femelle</option>
+                    <option value="male">Mâle</option>
+                </select>
+            </label>
+            <label>Race
+                <input type="text" id="champ-registre-race" placeholder="British Shorthair">
+            </label>
+            <label>Robe (si absent de la liste)
+                <input type="text" id="champ-registre-robe">
+            </label>
+            <label>Numéro d'identification (si absent de la liste)
+                <input type="text" id="champ-registre-puce" inputmode="numeric" placeholder="15 chiffres">
+            </label>
+            <label>Date de naissance (si absent de la liste)
+                <input type="date" id="champ-registre-naissance">
+            </label>
+            <label>Âge à l'inscription (si naissance inconnue)
+                <input type="text" id="champ-registre-age" placeholder="ex : environ 2 ans">
+            </label>
+            <label>Statut reproducteur
+                <select id="champ-registre-sterilise">
+                    <option value="">Non renseigné</option>
+                    <option value="non">Non stérilisé</option>
+                    <option value="chirurgical">Stérilisé chirurgicalement</option>
+                    <option value="chimique">Stérilisé chimiquement</option>
+                </select>
+            </label>
             <label>Provenance ou destination (nom)
                 <input type="text" id="champ-registre-tiers" placeholder="Nom de la personne ou de l'élevage">
             </label>
             <label>Adresse du tiers
                 <input type="text" id="champ-registre-adresse" placeholder="Adresse complète">
             </label>
-            <label>Précisions (cause du décès, signes particuliers…)
+            <label>Précisions (cause du décès, signes particuliers, références des documents d'échange ou d'importation…)
                 <input type="text" id="champ-registre-notes">
             </label>
             <button type="submit">Enregistrer le mouvement</button>
@@ -471,6 +509,9 @@
         </label>
         <label>Contact
             <input type="text" id="champ-param-contact" placeholder="Téléphone, e-mail…">
+        </label>
+        <label>Race de l'élevage
+            <input type="text" id="champ-param-race" placeholder="British Shorthair">
         </label>
         <label>Vétérinaire habituel
             <input type="text" id="champ-param-veterinaire">
