@@ -675,3 +675,15 @@ header {
   color: #6b5b4a;
 }
 .case-archives input { width: auto; }
+
+/* ===== Tableau de bord : cadre Administration bleu ===== */
+.bloc-administration {
+  border: 1px solid #b9cfe3;
+  border-left: 5px solid #3d6e9e;
+  background: #f2f7fc;
+  border-radius: 10px;
+  padding: 4px 12px 10px;
+}
+.bloc-administration h3 { color: #2c5379; }
+.bloc-administration .pastille-compteur { background: #3d6e9e; }
+.ligne-administration { color: #2c5379; font-weight: bold; }
