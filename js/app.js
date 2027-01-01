@@ -231,6 +231,16 @@ formulaire.addEventListener("submit", function (evenement) {
   if (chatEnModification) {
     const chat = donnees.chats.find(function (c) { return c.id === chatEnModification; });
     Object.assign(chat, valeurs);
+    // La puce renseignée après coup complète les lignes du registre
+    // où elle manquait, y compris comme mère sur les naissances.
+    majPuceRegistre(chat.id, valeurs.puce);
+    if (valeurs.puce) {
+      (donnees.registre || []).forEach(function (m) {
+        if (m.motif === "naissance" && m.mereNom === chat.nom && !m.merePuce) {
+          m.merePuce = valeurs.puce;
+        }
+      });
+    }
   } else {
     valeurs.id = nouvelId("chat");
     valeurs.notes = "";
