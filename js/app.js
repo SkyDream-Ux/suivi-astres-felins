@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.1.0";
+const VERSION_APP = "1.2.0";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -483,10 +483,18 @@ function relevesDansBilan(releves, bilan) {
 // ===== Session 40 : comparer deux courbes de poids =====
 const comparaisonCourante = { chat: "", chaton: "" };
 
-function tousLesAnimaux() {
-  const animaux = donnees.chats.map(function (c) {
-    return { id: c.id, nom: (c.sexe === "femelle" ? "♀ " : "♂ ") + c.nom };
-  });
+// Par défaut, seuls les animaux présents : les archivés n'apparaissent
+// que sur demande (case des formulaires de registre), ou quand on
+// modifie une ligne qui les concerne déjà (idAGarder).
+function tousLesAnimaux(inclureArchives, idAGarder) {
+  const animaux = donnees.chats
+    .filter(function (c) {
+      return inclureArchives || !c.archive || c.id === idAGarder;
+    })
+    .map(function (c) {
+      return { id: c.id, nom: (c.sexe === "femelle" ? "♀ " : "♂ ") + c.nom
+        + (c.archive ? " (archivé)" : "") };
+    });
   donnees.portees.forEach(function (portee) {
     portee.chatons.forEach(function (chaton) {
       if (chaton.promu) return;
@@ -2526,7 +2534,7 @@ function ouvrirFormulaireSanitaire(e, correction) {
   document.getElementById("champ-sanitaire-motif-correction").value = "";
   document.getElementById("champ-sanitaire-date").value = e.date;
   document.getElementById("champ-sanitaire-type").value = e.type;
-  document.getElementById("champ-sanitaire-animal").value = e.animalId || "";
+  remplirSelectAnimaux("sanitaire", e.animalId || "");
   document.getElementById("champ-sanitaire-nom").value = e.animalId ? "" : e.nom;
   document.getElementById("champ-sanitaire-details").value = e.details || "";
   const formulaire = document.getElementById("formulaire-sanitaire");
@@ -2575,15 +2583,30 @@ function afficherSanitaire() {
   });
   document.getElementById("sanitaire-derniere-version").textContent =
     texteDerniereVersion("sanitaire");
-  const select = document.getElementById("champ-sanitaire-animal");
-  select.innerHTML = '<option value="">Animal absent de la liste</option>';
-  tousLesAnimaux().forEach(function (a) {
-    const option = document.createElement("option");
-    option.value = a.id;
-    option.textContent = a.nom;
-    select.appendChild(option);
-  });
+  remplirSelectAnimaux("sanitaire");
 }
+
+function remplirSelectAnimaux(registre, idAGarder) {
+  const select = document.getElementById("champ-" + registre + "-animal");
+  const caseArchives = document.getElementById("champ-" + registre + "-archives");
+  const selection = idAGarder !== undefined ? idAGarder : select.value;
+  select.innerHTML = '<option value="">Animal absent de la liste</option>';
+  tousLesAnimaux(caseArchives && caseArchives.checked, selection)
+    .forEach(function (a) {
+      const option = document.createElement("option");
+      option.value = a.id;
+      option.textContent = a.nom;
+      select.appendChild(option);
+    });
+  select.value = selection;
+}
+
+["registre", "sanitaire"].forEach(function (registre) {
+  document.getElementById("champ-" + registre + "-archives")
+    .addEventListener("change", function () {
+      remplirSelectAnimaux(registre);
+    });
+});
 
 document.getElementById("formulaire-sanitaire").addEventListener("submit", function (evenement) {
   evenement.preventDefault();
@@ -2868,7 +2891,7 @@ function remplirFormulaireRegistre(m, correction) {
   document.getElementById("champ-registre-date").value = m.date;
   document.getElementById("champ-registre-sens").value = m.sens;
   document.getElementById("champ-registre-motif").value = m.motif;
-  document.getElementById("champ-registre-animal").value = m.animalId || "";
+  remplirSelectAnimaux("registre", m.animalId || "");
   document.getElementById("champ-registre-nom").value = m.animalId ? "" : m.nom;
   document.getElementById("champ-registre-sexe").value = m.sexe || "";
   document.getElementById("champ-registre-race").value = m.race || raceElevage();
@@ -2943,14 +2966,7 @@ function afficherRegistre() {
   });
   document.getElementById("registre-derniere-version").textContent =
     texteDerniereVersion("entreesSorties");
-  const select = document.getElementById("champ-registre-animal");
-  select.innerHTML = '<option value="">Animal absent de la liste</option>';
-  tousLesAnimaux().forEach(function (a) {
-    const option = document.createElement("option");
-    option.value = a.id;
-    option.textContent = a.nom;
-    select.appendChild(option);
-  });
+  remplirSelectAnimaux("registre");
 }
 
 document.getElementById("formulaire-registre").addEventListener("submit", function (evenement) {
