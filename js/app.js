@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.2.0";
+const VERSION_APP = "1.3.0";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -3246,27 +3246,6 @@ function afficherTableauBord() {
       nbAlertes++;
     }
   });
-  [["entreesSorties", donnees.registre, "Registre des entrées et sorties", "ecran-registre"],
-   ["sanitaire", donnees.sanitaire, "Registre sanitaire", "ecran-sanitaire"]
-  ].forEach(function (registre) {
-    if (!archivageDu(registre[1])) return;
-    const p = ligne(alertes, "", "alerte-orange");
-    const lien = document.createElement("button");
-    lien.type = "button";
-    lien.className = "lien-pesee";
-    lien.textContent = registre[2]
-      + " : version semestrielle à archiver ›";
-    lien.title = "Ouvrir le registre pour archiver";
-    lien.addEventListener("click", function () {
-      allerEcran(registre[3]);
-      const bouton = document.getElementById(
-        registre[0] === "sanitaire"
-          ? "bouton-archiver-sanitaire" : "bouton-archiver-registre");
-      if (bouton) bouton.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-    p.appendChild(lien);
-    nbAlertes++;
-  });
   if (typeof etatSynchro === "function"
       && etatSynchro().connecte && etatSynchro().reconnexionNecessaire) {
     const p = ligne(alertes, "", "alerte-orange");
@@ -3283,6 +3262,29 @@ function afficherTableauBord() {
   }
   if (nbAlertes === 0) ligne(alertes, "Aucune alerte. Tout est en ordre.");
   finaliserBloc(alertes, nbAlertes);
+
+  // Administration : l'archivage semestriel des registres, séparé des
+  // alertes animaux. Le cadre n'apparaît que s'il a quelque chose à dire.
+  const registresAArchiver = [
+    ["entreesSorties", donnees.registre, "Registre des entrées et sorties", "ecran-registre"],
+    ["sanitaire", donnees.sanitaire, "Registre sanitaire", "ecran-sanitaire"]
+  ].filter(function (registre) { return archivageDu(registre[1]); });
+  if (registresAArchiver.length) {
+    const administration = bloc("🗂️ Administration", "bloc-administration");
+    registresAArchiver.forEach(function (registre) {
+      ligneLien(administration, registre[2]
+        + " : version semestrielle à archiver", "ligne-administration",
+        "Ouvrir le registre pour archiver",
+        function () {
+          allerEcran(registre[3]);
+          const bouton = document.getElementById(
+            registre[0] === "sanitaire"
+              ? "bouton-archiver-sanitaire" : "bouton-archiver-registre");
+          if (bouton) bouton.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+    });
+    finaliserBloc(administration, registresAArchiver.length);
+  }
 
   // Alertes de pesée (session 41), bloc dédié
   const blocPesees = bloc("⚖️ Pesées à faire", "bloc-pesees");
