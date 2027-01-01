@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.0.1";
+const VERSION_APP = "1.0.2";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -2069,9 +2069,9 @@ function echapperHtml(texte) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function exporterPdf(titre, corpsHtml, paysage) {
+function exporterPdf(titre, corpsHtml, paysage, fenetrePreouverte) {
   const p = donnees.parametres || {};
-  const fenetre = window.open("", "_blank");
+  const fenetre = fenetrePreouverte || window.open("", "_blank");
   if (!fenetre) {
     alert("Le navigateur a bloqué l'ouverture de l'export. Autorise les fenêtres pop-up pour ce site, puis réessaie.");
     return;
@@ -2369,14 +2369,18 @@ function texteDerniereVersion(cle) {
 
 function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) {
   if (!lignes.length) { alert("Le registre est vide, rien à archiver."); return; }
+  // Onglet ouvert tout de suite, au clic : ouvert après les boîtes de
+  // confirmation, le navigateur le prend pour un popup et le bloque.
+  const fenetre = window.open("", "_blank");
+  const annuler = function () { if (fenetre) fenetre.close(); };
   if (nbIncompletes > 0 && !confirm(nbIncompletes
       + " ligne(s) incomplète(s) (coordonnées du tiers manquantes). "
       + "Archiver quand même ? Elles seront verrouillées et ne pourront "
-      + "plus être complétées que par une ligne de correction.")) return;
+      + "plus être complétées que par une ligne de correction.")) { annuler(); return; }
   if (!confirm("Archiver la version semestrielle du " + nomRegistre + " ?\n\n"
       + "Le PDF numéroté et daté va s'ouvrir : enregistre-le hors de "
       + "l'app et conserve-le 3 ans. Les " + lignes.length
-      + " lignes incluses seront verrouillées.")) return;
+      + " lignes incluses seront verrouillées.")) { annuler(); return; }
   const aujourdHui = new Date().toISOString().slice(0, 10);
   // Le semestre couvert est celui de la dernière ligne incluse :
   // archiver début janvier couvre le second semestre écoulé.
@@ -2395,7 +2399,7 @@ function archiverRegistre(cle, lignes, nomRegistre, genererHtml, nbIncompletes) 
   versionsArchivees(cle).push(version);
   lignes.forEach(function (l) { l.verrouillee = true; });
   sauvegarderDonnees(donnees);
-  exporterPdf(nomRegistre, genererHtml(version), true);
+  exporterPdf(nomRegistre, genererHtml(version), true, fenetre);
   afficherRegistre();
   afficherSanitaire();
   afficherTableauBord();
