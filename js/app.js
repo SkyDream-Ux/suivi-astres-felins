@@ -2915,8 +2915,18 @@ function afficherTableauBord() {
   donnees.rendezVous
     .filter(function (r) { return !r.fait && r.date === aujourdHui; })
     .forEach(function (r) {
-      ligne(jour, "Soin : " + r.type + " — "
-        + (r.chatId ? nomChat(r.chatId) : "tous les chats"));
+      ligneLien(jour, "Soin : " + r.type + " — "
+        + (r.chatId ? nomChat(r.chatId) : "tous les chats"), "",
+        "Ouvrir le calendrier pour valider le soin",
+        function () {
+          jourFiltre = r.date;
+          moisAffiche = new Date(r.date + "T00:00:00");
+          moisAffiche.setDate(1);
+          afficherCalendrier();
+          allerEcran("ecran-calendrier");
+          document.getElementById("liste-rendez-vous")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbJour++;
     });
   donnees.tachesNettoyage.forEach(function (t) {
@@ -2925,7 +2935,14 @@ function afficherTableauBord() {
     prochaine.setDate(prochaine.getDate() + t.frequenceJours);
     if (prochaine.toISOString().slice(0, 10) === aujourdHui) {
       const piece = donnees.pieces.find(function (p) { return p.id === t.pieceId; });
-      ligne(jour, "Nettoyage : " + t.libelle + (piece ? " (" + piece.nom + ")" : ""));
+      ligneLien(jour, "Nettoyage : " + t.libelle + (piece ? " (" + piece.nom + ")" : ""), "",
+        "Ouvrir la pièce pour valider le nettoyage",
+        function () {
+          if (!piece) { allerEcran("ecran-pieces"); return; }
+          ouvrirFichePiece(piece.id);
+          document.getElementById("liste-nettoyage")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbJour++;
     }
   });
