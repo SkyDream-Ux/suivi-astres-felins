@@ -1524,6 +1524,42 @@ function nettoyageDusLe(date) {
 }
 moisAffiche.setDate(1);
 
+// Glissement horizontal sur l'agenda : vers la gauche, mois suivant ;
+// vers la droite, mois précédent. Le défilement vertical reste normal,
+// et le clic qui suit un glissement ne sélectionne pas de jour.
+let debutGlissement = null;
+let glissementFait = false;
+const zoneAgenda = document.getElementById("agenda-mois");
+zoneAgenda.addEventListener("pointerdown", function (evenement) {
+  debutGlissement = { x: evenement.clientX, y: evenement.clientY };
+  glissementFait = false;
+});
+zoneAgenda.addEventListener("pointerup", function (evenement) {
+  if (!debutGlissement) return;
+  const dx = evenement.clientX - debutGlissement.x;
+  const dy = evenement.clientY - debutGlissement.y;
+  debutGlissement = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    glissementFait = true;
+    moisAffiche.setMonth(moisAffiche.getMonth() + (dx < 0 ? 1 : -1));
+    afficherAgenda();
+    const grille = zoneAgenda.querySelector(".agenda-grille");
+    if (grille) {
+      grille.classList.add(dx < 0 ? "agenda-glisse-gauche" : "agenda-glisse-droite");
+    }
+  }
+});
+zoneAgenda.addEventListener("pointercancel", function () {
+  debutGlissement = null;
+});
+zoneAgenda.addEventListener("click", function (evenement) {
+  if (glissementFait) {
+    evenement.preventDefault();
+    evenement.stopPropagation();
+    glissementFait = false;
+  }
+}, true);
+
 function afficherAgenda() {
   const zone = document.getElementById("agenda-mois");
   zone.innerHTML = "";
