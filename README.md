@@ -1,6 +1,6 @@
 # Suivi Astres Félins
 
-Version actuelle : **1.0.3** (sur la branche `dev`, en attente de validation avant publication sur `main`).
+Version actuelle : **1.0.4** (sur la branche `dev`, en attente de validation avant publication sur `main`).
 
 Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
@@ -69,6 +69,7 @@ Application web portable (PWA) de suivi pour la chatterie Astres Félins.
 
 Numérotation : majeure.mineure.correctif. La mineure augmente à chaque fonctionnalité, le correctif à chaque correction de bug, la majeure pour un changement profond. La version est affichée dans les Paramètres de l'app et sert aussi de nom au cache du service worker.
 
+- **1.0.4** — 1er janvier 2027 : le PDF d'archivage des deux registres ressort en tableau, l'en-tête numéroté ne mange plus le tableau.
 - **1.0.3** — 1er janvier 2027 : confirmation d'archivage dans l'app plutôt que boîte du navigateur, pour que l'onglet du PDF s'ouvre au clic sans être bloqué ni masquer la confirmation.
 - **1.0.2** — 1er janvier 2027 : à l'archivage, l'onglet du PDF s'ouvre au clic comme les autres exports, avant les confirmations, pour ne plus être bloqué comme un popup.
 - **1.0.1** — 1er janvier 2027 : correction de l'en-tête de tableau des exports PDF des deux registres, perdu lors du refactoring de l'archivage.

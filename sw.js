@@ -1,4 +1,4 @@
-const CACHE = "suivi-astres-felins-v1.0.3";
+const CACHE = "suivi-astres-felins-v1.0.4";
 const FICHIERS = [
   ".",
   "index.html",

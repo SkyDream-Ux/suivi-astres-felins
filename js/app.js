@@ -7,7 +7,7 @@
 // Version de l'app : majeure.mineure.correctif. Mineure à chaque
 // fonctionnalité, correctif à chaque correction de bug. Le journal
 // des versions est dans le README du dépôt.
-const VERSION_APP = "1.0.3";
+const VERSION_APP = "1.0.4";
 
 // ===== État global =====
 let donnees = chargerDonnees();
@@ -2594,10 +2594,10 @@ document.getElementById("formulaire-sanitaire").addEventListener("submit", funct
 function htmlSanitaire(version) {
   const evenements = (donnees.sanitaire || []).slice()
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  let html = version
+  let html = (version
     ? enteteVersionArchivee("Registre de suivi sanitaire", version, evenements)
     : "<p>Registre de suivi sanitaire et de santé des animaux, édité le "
-      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
+      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>")
     + "<table><tr><th>Date</th><th>Événement</th><th>Animal</th>"
     + "<th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
     + "<th>Détails</th></tr>";
@@ -2975,10 +2975,10 @@ function htmlRegistre(version) {
     naissance: "Naissance", achat: "Achat", "don recu": "Don reçu",
     vente: "Vente", don: "Don", deces: "Décès", autre: "Autre"
   };
-  let html = version
+  let html = (version
     ? enteteVersionArchivee("Registre des entrées et sorties", version, mouvements)
     : "<p>Registre des entrées et sorties des animaux, édité le "
-      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>"
+      + formaterDate(new Date().toISOString().slice(0, 10)) + ".</p>")
     + "<table><tr><th>Date</th><th>Sens</th><th>Motif</th><th>Animal</th>"
     + "<th>Race</th><th>Sexe</th><th>Robe</th><th>Identification</th><th>Naissance</th>"
     + "<th>Statut reproducteur</th><th>Provenance / destination</th><th>Précisions</th></tr>";
