@@ -2726,6 +2726,19 @@ function afficherTableauBord() {
     section._corps.appendChild(p);
     return p;
   }
+  // Ligne d'alerte cliquable, comme les pesées : le lien mène
+  // directement à l'écran où l'acte se valide.
+  function ligneLien(section, texte, classe, titre, action) {
+    const p = ligne(section, "", classe);
+    const lien = document.createElement("button");
+    lien.type = "button";
+    lien.className = "lien-pesee";
+    lien.textContent = texte + " ›";
+    lien.title = titre;
+    lien.addEventListener("click", action);
+    p.appendChild(lien);
+    return p;
+  }
   function finaliserBloc(section, nombre) {
     section._pastille.textContent = nombre;
     section._pastille.hidden = nombre === 0;
@@ -2739,9 +2752,19 @@ function afficherTableauBord() {
     .filter(function (r) { return !r.fait && r.date < aujourdHui; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; })
     .forEach(function (r) {
-      ligne(alertes, "Soin en retard : " + r.type + " — "
+      ligneLien(alertes, "Soin en retard : " + r.type + " — "
         + (r.chatId ? nomChat(r.chatId) : "tous les chats")
-        + ", prévu le " + formaterDate(r.date), "alerte-rouge");
+        + ", prévu le " + formaterDate(r.date), "alerte-rouge",
+        "Ouvrir le calendrier pour valider le soin",
+        function () {
+          jourFiltre = r.date;
+          moisAffiche = new Date(r.date + "T00:00:00");
+          moisAffiche.setDate(1);
+          afficherCalendrier();
+          allerEcran("ecran-calendrier");
+          document.getElementById("liste-rendez-vous")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbAlertes++;
     });
   donnees.tachesNettoyage.forEach(function (t) {
@@ -2754,8 +2777,15 @@ function afficherTableauBord() {
       due = prochaine.toISOString().slice(0, 10) < aujourdHui;
     }
     if (due) {
-      ligne(alertes, "Nettoyage en retard : " + t.libelle
-        + (piece ? " (" + piece.nom + ")" : ""), "alerte-rouge");
+      ligneLien(alertes, "Nettoyage en retard : " + t.libelle
+        + (piece ? " (" + piece.nom + ")" : ""), "alerte-rouge",
+        "Ouvrir la pièce pour valider le nettoyage",
+        function () {
+          if (!piece) { allerEcran("ecran-pieces"); return; }
+          ouvrirFichePiece(piece.id);
+          document.getElementById("liste-nettoyage")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbAlertes++;
     }
   });
@@ -2766,8 +2796,14 @@ function afficherTableauBord() {
       .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
     const dernier = releves[releves.length - 1];
     if (dernier && Math.abs(dernier.valeur - piece.temperatureCible) >= 2) {
-      ligne(alertes, "Température : " + piece.nom + " à " + dernier.valeur
-        + " °C pour une cible de " + piece.temperatureCible + " °C", "alerte-orange");
+      ligneLien(alertes, "Température : " + piece.nom + " à " + dernier.valeur
+        + " °C pour une cible de " + piece.temperatureCible + " °C", "alerte-orange",
+        "Ouvrir la pièce pour saisir un relevé",
+        function () {
+          ouvrirFichePiece(piece.id);
+          document.getElementById("formulaire-temperature")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbAlertes++;
     }
   });
@@ -2778,8 +2814,14 @@ function afficherTableauBord() {
       .sort(function (a, b) { return (a.date + a.heure) < (b.date + b.heure) ? -1 : 1; });
     const dernier = releves[releves.length - 1];
     if (dernier && Math.abs(dernier.valeur - piece.hygrometrieCible) >= 10) {
-      ligne(alertes, "Hygrométrie : " + piece.nom + " à " + dernier.valeur
-        + " % pour une cible de " + piece.hygrometrieCible + " %", "alerte-orange");
+      ligneLien(alertes, "Hygrométrie : " + piece.nom + " à " + dernier.valeur
+        + " % pour une cible de " + piece.hygrometrieCible + " %", "alerte-orange",
+        "Ouvrir la pièce pour saisir un relevé",
+        function () {
+          ouvrirFichePiece(piece.id);
+          document.getElementById("formulaire-temperature")
+            .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
       nbAlertes++;
     }
   });
